@@ -46,7 +46,7 @@ export class ChatService {
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
+  ) { }
 
   private getAuthHeaders(): HttpHeaders {
     const token = this.authService.getToken();
@@ -107,6 +107,13 @@ export class ChatService {
       formData,
       { headers }
     );
+  }
+
+  downloadLesson(messageId: string, format: 'pdf' | 'docx'): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/messages/${messageId}/download/${format}`, {
+      headers: this.getAuthHeaders(),
+      responseType: 'blob'
+    });
   }
 
   deleteSession(sessionId: string): Observable<any> {

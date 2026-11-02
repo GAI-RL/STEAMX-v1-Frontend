@@ -21,6 +21,7 @@ interface DisplayMessage {
   content: string;
   timestamp: string;
   figures?: any[];
+  exportPrompt?: string;
 }
 
 @Component({
@@ -229,9 +230,9 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   }
 
   ngAfterViewChecked(): void {
-    if (this.shouldScroll) { 
-      this.scrollToBottom(); 
-      this.shouldScroll = false; 
+    if (this.shouldScroll) {
+      this.scrollToBottom();
+      this.shouldScroll = false;
     }
   }
 
@@ -277,7 +278,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
             }
           }
         }
-        
+
         // Convert Q&A pairs to display message format
         this.messages = [];
         (response.messages || []).forEach((qa: ChatMessage) => {
@@ -297,7 +298,8 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
             role: 'assistant',
             content: qa.response,
             timestamp: qa.created_at,
-            figures: qa.figures || []
+            figures: qa.figures || [],
+            exportPrompt: qa.prompt
           });
         });
 
@@ -339,14 +341,14 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     this.loading = false;
     this.isFirstMessage = false;
     this.cdr.detectChanges();
-    setTimeout(() => { 
-      if (this.messageInput) this.messageInput.nativeElement.focus(); 
+    setTimeout(() => {
+      if (this.messageInput) this.messageInput.nativeElement.focus();
     }, 100);
   }
 
   sendMessage(fileIds?: string[]): void {
     if (!this.currentMessage.trim() || this.loading) return;
-    
+
     // Check if subject and grade are selected (or TCF level)
     if (this.selectedProgram === 'TCF' || this.isTcfView) {
       if (!this.selectedLevel) {
@@ -359,7 +361,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         return;
       }
     }
-    
+
     const userPrompt = this.currentMessage.trim();
     this.currentMessage = '';
     this.clearUploadedFile();
@@ -412,7 +414,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
   private sendToSession(prompt: string, sessionId: string, fileIds?: string[]): void {
     this.sendErrorMessage = '';
-    
+
     // Add user message to UI immediately
     const userMessage: DisplayMessage = {
       id: Date.now().toString(),
@@ -435,9 +437,10 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           role: 'assistant',
           content: response.response,
           timestamp: response.created_at,
-          figures: response.figures || []
+          figures: response.figures || [],
+          exportPrompt: prompt
         };
-        
+
         this.messages.push(assistantMessage);
         this.shouldScroll = true;
         this.loading = false;
@@ -462,7 +465,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         this.messages.pop(); // Remove the user message on error
         this.loading = false;
         this.isFirstMessage = false;
-        
+
         if (err.status === 401 || err.status === 403) {
           this.sessionService.triggerSessionExpired();
         } else if (err.status === 404) {
@@ -615,12 +618,12 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
   getFilteredSubjects(): Subject[] {
     if (!this.selectedGrade) return [];
-    
+
     const levelStr = this.selectedGrade.level?.toString() || this.selectedGrade.id;
-    
+
     // Common subjects for all classes (9, 10, 11, 12)
     const commonIds = ['english', 'urdu', 'mathematics', 'biology', 'physics', 'chemistry', 'computer-science', 'tarjuma-e-quran'];
-    
+
     let allowedIds: string[] = [];
     if (levelStr === '9' || levelStr === '11') {
       allowedIds = [...commonIds, 'islamic-studies'];
@@ -629,14 +632,14 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     } else {
       allowedIds = commonIds;
     }
-    
+
     // Return subjects from availableSubjects that match these IDs
     return this.availableSubjects.filter(sub => {
       const id = sub.id.toLowerCase();
       const name = sub.name.toLowerCase();
-      
-      return allowedIds.some(allowed => 
-        id.includes(allowed) || 
+
+      return allowedIds.some(allowed =>
+        id.includes(allowed) ||
         name.includes(allowed.replace('-', ' ')) ||
         allowed.includes(id) ||
         (allowed === 'tarjuma-e-quran' && (id.includes('tarjuma') || id.includes('tq') || name.includes('quran'))) ||
@@ -674,16 +677,16 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   toggleInputMenu(): void { this.inputMenuOpen = !this.inputMenuOpen; }
 
   handleInputAction(action: string): void {
-  this.inputMenuOpen = false;
+    this.inputMenuOpen = false;
 
-  if (action === 'upload') {
+    if (action === 'upload') {
 
-    const input = document.createElement('input');
+      const input = document.createElement('input');
 
-    input.type = 'file';
+      input.type = 'file';
 
-    // Allow multiple file types
-    input.accept = `
+      // Allow multiple file types
+      input.accept = `
       image/*,
       .pdf,
       .doc,
@@ -696,31 +699,31 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       .pptx
     `;
 
-    // Allow multiple files if needed
-    input.multiple = true;
+      // Allow multiple files if needed
+      input.multiple = true;
 
-    input.onchange = (event: any) => {
+      input.onchange = (event: any) => {
 
-      const files: FileList = event.target.files;
+        const files: FileList = event.target.files;
 
-      if (files && files.length > 0) {
+        if (files && files.length > 0) {
 
-        Array.from(files).forEach((file: File) => {
+          Array.from(files).forEach((file: File) => {
 
-          console.log('Selected File:', file.name, file.type);
+            console.log('Selected File:', file.name, file.type);
 
-          this.uploadedFileName = file.name;
-          this.uploadedFileType = file.type;
+            this.uploadedFileName = file.name;
+            this.uploadedFileType = file.type;
 
-          this.uploadFileToApi(file);
-        });
+            this.uploadFileToApi(file);
+          });
 
-      }
-    };
+        }
+      };
 
-    input.click();
+      input.click();
+    }
   }
-}
   uploadFileToApi(file: File): void {
     if (!this.selectedGrade || !this.selectedSubject) {
       this.sendErrorMessage = 'Please select a grade and subject before uploading a file.';
@@ -735,7 +738,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
     this.ocrLoading = true;
     this.sendErrorMessage = '';
-    
+
     // Add a temporary processing message to the UI
     const tempMessageId = 'temp_file_' + Date.now();
     this.messages.push({
@@ -827,7 +830,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         this.cdr.detectChanges();
         this.audioChunks = [];
         this.mediaRecorder = new MediaRecorder(stream);
-        
+
         this.mediaRecorder.addEventListener('dataavailable', event => {
           if (event.data.size > 0) {
             this.audioChunks.push(event.data);
@@ -863,7 +866,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     formData.append('audio', blob, 'recording.webm');
 
     const apiUrl = environment.transcribeApiUrl || 'http://localhost:8501/api/transcribe';
-    this.http.post<{text: string, language: string}>(apiUrl, formData).pipe(
+    this.http.post<{ text: string, language: string }>(apiUrl, formData).pipe(
       timeout(60000),
       catchError(error => {
         console.error('Transcription error:', error);
@@ -976,7 +979,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
   retryMessageAction(message: DisplayMessage): void {
     if (this.loading || this.ocrLoading) return;
-    
+
     if (message.role === 'assistant') {
       this.loading = true;
       this.shouldScroll = true;
@@ -1006,10 +1009,10 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
   copyUserMessage(content: string): void {
     if (!content) return;
-    
+
     // Strip out hidden OCR text when copying
     const cleanContent = content.replace(/\[OCR_TEXT\][\s\S]*?\[\/OCR_TEXT\]/g, '').trim();
-    
+
     navigator.clipboard?.writeText(cleanContent).catch(() => {
       // Keep fallback minimal without adding new UI noise.
       const temp = document.createElement('textarea');
@@ -1022,9 +1025,9 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   }
 
   scrollToBottom(): void {
-    try { 
-      this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight; 
-    } catch {}
+    try {
+      this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
+    } catch { }
   }
 
   getUserMessageCount(): number {

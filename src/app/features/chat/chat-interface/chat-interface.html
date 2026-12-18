@@ -1,0 +1,829 @@
+<div class="chat-page">
+  <app-chat-sidebar
+    [sessions]="sessions"
+    [activeSessionId]="currentSessionId"
+    [loading]="loadingSessions"
+    [collapsed]="sidebarCollapsed"
+    [userName]="user?.full_name || 'User'"
+    [userInitial]="getUserInitial()"
+    [userPlan]="stats.plan"
+    [selectedGrade]="selectedGrade"
+    [isTcfActive]="isTcfView || selectedProgram === 'TCF'"
+    (gradeSelected)="handleGradeSelected($event)"
+    (tcfSelected)="handleTcfSelected()"
+    (newChat)="createNewSession()"
+    (selectSession)="loadSession($event)"
+    (deleteSession)="handleDeleteSession($event)"
+    (logout)="logout()"
+    (toggleSidebar)="toggleSidebar()"
+  >
+  </app-chat-sidebar>
+
+  <main class="chat-main">
+    <!-- Header -->
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="mobile-toggle" (click)="toggleSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M3 12H21M3 6H21M3 18H21"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+
+        <div class="chat-title-dropdown">
+          <span class="chat-title">{{ currentSession?.title || 'New Conversation' }}</span>
+          <svg
+            class="dropdown-chevron"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Dashboard link – premium white pill style with home outline icon -->
+        <a routerLink="/dashboard" class="dashboard-btn-pill">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path d="M9 22V12h6v10" />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- RAG Subject Pills Bar (Updated to use real subjects from API) -->
+    <div class="chat-subjects-bar" *ngIf="selectedGrade && !isTcfView && selectedProgram !== 'TCF'">
+      <button
+        *ngFor="let subject of getFilteredSubjects()"
+        class="subject-pill"
+        [ngClass]="getSubjectClass(subject.name)"
+        [class.active]="selectedSubject?.id === subject.id"
+        (click)="selectSubject(subject)"
+      >
+        {{ subject.name }}
+      </button>
+    </div>
+
+    <!-- Floating Class/Subject Selection Toasts -->
+    <div
+      class="grade-selection-toast animate-toast"
+      *ngIf="!selectedGrade && !isTcfView && selectedProgram !== 'TCF'"
+    >
+      <div class="toast-glowing-glow"></div>
+      <div class="toast-content">
+        <div class="toast-text-wrap">
+          <h4 class="toast-title">Setup Your Class</h4>
+          <p class="toast-body">
+            Please select your class in the sidebar to load subjects and start studying.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="grade-selection-toast animate-toast"
+      *ngIf="selectedGrade && !selectedSubject && !isTcfView && selectedProgram !== 'TCF'"
+    >
+      <div class="toast-glowing-glow"></div>
+      <div class="toast-content">
+        <div class="toast-text-wrap">
+          <h4 class="toast-title">Choose a Subject</h4>
+          <p class="toast-body">
+            Please select a subject from the top bar to begin chatting with your AI tutor.
+          </p>
+        </div>
+      </div>
+    </div>
+    @if ((isTcfView || selectedProgram === 'TCF') && messages.length === 0) {
+      <!-- TCF Page Content (Journey layout) -->
+      <div class="tcf-page-view" [class.is-focus]="selectedTcfLevel !== null">
+        <!-- 1. Heading: single line + small label -->
+        <div class="tcf-head">
+          <h1 class="tcf-title">Digital Skills &amp; <span>Artificial Intelligence</span></h1>
+          <p class="tcf-tagline">Training Program</p>
+
+          <!-- Back button: top-right corner, appears once a level is chosen -->
+          <button
+            type="button"
+            class="tcf-back-btn"
+            [class.show]="selectedTcfLevel !== null"
+            [disabled]="selectedTcfLevel === null"
+            (click)="backToTcfLevels()"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+            <span>Back to levels</span>
+          </button>
+        </div>
+
+        <!-- 2. Zigzag journey with the four level cards -->
+        <div class="tcf-stage">
+          <div class="tcf-journey" [class.has-selection]="selectedTcfLevel !== null">
+            @for (lvl of tcfLevels; track lvl.level) {
+              <div
+                class="tcf-stop"
+                [ngClass]="lvl.themeClass"
+                [class.is-selected]="selectedTcfLevel === lvl.level"
+              >
+                <div
+                  class="tcf-level-card"
+                  [class.selected]="selectedTcfLevel === lvl.level"
+                  (click)="onTcfLevelClick(lvl)"
+                  role="button"
+                  [attr.tabindex]="selectedTcfLevel === null ? 0 : -1"
+                >
+                  <div class="tcf-card-top">
+                    <div class="tcf-card-badge">
+                      <span>{{ lvl.level }}</span>
+                    </div>
+
+                    <div class="tcf-card-icon-wrap">
+                      @if (lvl.iconType === 'laptop') {
+                        <svg
+                          class="tcf-card-icon"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect x="6" y="7" width="20" height="14" rx="2" />
+                          <path d="M3 25h26" />
+                          <path class="tcf-cur" d="M11 14h5" />
+                        </svg>
+                      } @else if (lvl.iconType === 'brain') {
+                        <svg
+                          class="tcf-card-icon"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        >
+                          <circle cx="16" cy="16" r="11" />
+                          <circle class="tcf-pulse" cx="16" cy="16" r="4" fill="currentColor" />
+                          <circle
+                            class="tcf-pulse tcf-pulse-b"
+                            cx="16"
+                            cy="16"
+                            r="7.5"
+                            stroke-width="1.2"
+                          />
+                        </svg>
+                      } @else if (lvl.iconType === 'megaphone') {
+                        <svg
+                          class="tcf-card-icon"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M5 13v6h4l8 5V8l-8 5z" />
+                          <path class="tcf-wave" d="M21 12.5a5 5 0 0 1 0 7" />
+                          <path class="tcf-wave tcf-wave-b" d="M24 9.5a9 9 0 0 1 0 13" />
+                        </svg>
+                      } @else if (lvl.iconType === 'briefcase') {
+                        <svg
+                          class="tcf-card-icon"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <g class="tcf-bag">
+                            <rect x="5" y="10" width="22" height="15" rx="2.5" />
+                            <path
+                              d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10M5 17h22"
+                            />
+                          </g>
+                        </svg>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="tcf-card-body">
+                    <h3 class="tcf-card-title">{{ lvl.title }}</h3>
+                  </div>
+
+                  <div class="tcf-card-footer">
+                    <span class="tcf-card-pill">Level {{ lvl.level }}</span>
+                    <div class="tcf-card-btn" aria-label="Select Level">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- numbered circle on the journey line -->
+                <span class="tcf-node">{{ lvl.level }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Focus panel: shown for the chosen level while the journey fades away -->
+          @for (lvl of tcfLevels; track lvl.level) {
+            <div
+              class="tcf-focus"
+              [ngClass]="lvl.themeClass"
+              [class.show]="selectedTcfLevel === lvl.level"
+              [attr.aria-hidden]="selectedTcfLevel !== lvl.level"
+            >
+              <div class="tcf-focus-card">
+                <div class="tcf-focus-side">
+                  <span class="tcf-focus-label">Level</span>
+                  <span class="tcf-focus-num">{{ lvl.level }}</span>
+                  <div class="tcf-focus-icon">
+                    @if (lvl.iconType === 'laptop') {
+                      <svg
+                        class="tcf-card-icon"
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="6" y="7" width="20" height="14" rx="2" />
+                        <path d="M3 25h26" />
+                        <path class="tcf-cur" d="M11 14h5" />
+                      </svg>
+                    } @else if (lvl.iconType === 'brain') {
+                      <svg
+                        class="tcf-card-icon"
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                      >
+                        <circle cx="16" cy="16" r="11" />
+                        <circle class="tcf-pulse" cx="16" cy="16" r="4" fill="currentColor" />
+                        <circle
+                          class="tcf-pulse tcf-pulse-b"
+                          cx="16"
+                          cy="16"
+                          r="7.5"
+                          stroke-width="1.2"
+                        />
+                      </svg>
+                    } @else if (lvl.iconType === 'megaphone') {
+                      <svg
+                        class="tcf-card-icon"
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M5 13v6h4l8 5V8l-8 5z" />
+                        <path class="tcf-wave" d="M21 12.5a5 5 0 0 1 0 7" />
+                        <path class="tcf-wave tcf-wave-b" d="M24 9.5a9 9 0 0 1 0 13" />
+                      </svg>
+                    } @else if (lvl.iconType === 'briefcase') {
+                      <svg
+                        class="tcf-card-icon"
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <g class="tcf-bag">
+                          <rect x="5" y="10" width="22" height="15" rx="2.5" />
+                          <path
+                            d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10M5 17h22"
+                          />
+                        </g>
+                      </svg>
+                    }
+                  </div>
+                </div>
+
+                <div class="tcf-focus-main">
+                  <span class="tcf-card-pill">Level {{ lvl.level }} of {{ tcfLevels.length }}</span>
+                  <h3 class="tcf-focus-title">{{ lvl.title }}</h3>
+                  <p class="tcf-focus-desc">{{ lvl.description }}</p>
+                  <div class="tcf-progress" aria-hidden="true">
+                    <span [class.on]="lvl.level >= 1"></span>
+                    <span [class.on]="lvl.level >= 2"></span>
+                    <span [class.on]="lvl.level >= 3"></span>
+                    <span [class.on]="lvl.level >= 4"></span>
+                  </div>
+                  <div class="tcf-focus-hint">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 5v14M6 13l6 6 6-6" />
+                    </svg>
+                    <span>Ask your question in the box below</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- 3. Title above the existing input box -->
+        <h2 class="tcf-start-title">Start Your Learning Journey</h2>
+      </div>
+    } @else {
+      <!-- Session / Auth error banner -->
+      @if (sessionError) {
+        <div
+          class="session-error-banner"
+          [class.session-error--auth]="sessionError === 'auth'"
+          [class.session-error--network]="sessionError === 'network'"
+          [class.session-error--service]="sessionError === 'service'"
+        >
+          <div class="session-error-icon">
+            @if (sessionError === 'auth') {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="11"
+                  width="18"
+                  height="11"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M7 11V7a5 5 0 0110 0v4"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            } @else if (sessionError === 'service') {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 8v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            } @else {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M5.636 5.636a9 9 0 000 12.728M8.464 8.464a5 5 0 000 7.072M12 12h.01"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            }
+          </div>
+          <div class="session-error-text">
+            @if (sessionError === 'auth') {
+              <strong>Session expired</strong> — Your login session has expired. Redirecting to
+              login&hellip;
+            } @else if (sessionError === 'service') {
+              <strong>Service unavailable</strong> — AI service is temporarily unavailable. Please
+              try again in a few moments.
+            } @else {
+              <strong>Could not load chats</strong> — Network error. Please check your connection
+              and refresh.
+            }
+          </div>
+          @if (sessionError === 'network' || sessionError === 'service') {
+            <button class="session-error-refresh" (click)="loadSessions()">Retry</button>
+          }
+        </div>
+      }
+
+      <!-- Messages -->
+      <div class="messages-area" #messagesContainer>
+        @if (messages.length === 0 && !loading) {
+          <!-- ============ REPLACE: the whole <div class="welcome-screen"> ... </div> block ============ -->
+          <div class="welcome-screen">
+            <div class="welcome-inner">
+              <div class="welcome-greet">
+                <h2>
+                  Hello, <span class="user-firstname-colored">{{ getUserFirstName() }}</span>
+                </h2>
+                <p class="welcome-subtitle">How can I help you today?</p>
+              </div>
+
+              <div class="prompts-list">
+                <!-- Newton's First Law -->
+                <button
+                  type="button"
+                  class="prompt-card-item is-green"
+                  style="--n: 0"
+                  (click)="usePrompt('State Newtons First Law of Motion with an example')"
+                >
+                  <div class="prompt-card-icon">
+                    <svg class="wl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <line x1="3" y1="18" x2="21" y2="18" />
+                      <circle
+                        class="wl-ball"
+                        cx="7"
+                        cy="13.5"
+                        r="3"
+                        fill="currentColor"
+                        stroke="none"
+                      />
+                    </svg>
+                  </div>
+                  <div class="prompt-card-text">
+                    <span class="prompt-card-title">State Newton's First</span>
+                    <span class="prompt-card-sub"
+                      >Law of Motion <span class="soft-hint">with an example</span></span
+                    >
+                  </div>
+                  <svg class="prompt-card-go" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <!-- Trigonometry Identity -->
+                <button
+                  type="button"
+                  class="prompt-card-item is-violet"
+                  style="--n: 1"
+                  (click)="usePrompt('Prove: sin²θ + cos²θ = 1')"
+                >
+                  <div class="prompt-card-icon">
+                    <svg class="wl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <g class="wl-hand">
+                        <line x1="12" y1="12" x2="20.5" y2="12" />
+                        <circle cx="20.5" cy="12" r="1.8" fill="currentColor" stroke="none" />
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="prompt-card-text">
+                    <span class="prompt-card-title">Prove:</span>
+                    <span class="prompt-card-sub">sin²θ + cos²θ = 1</span>
+                  </div>
+                  <svg class="prompt-card-go" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <!-- LAN & WAN -->
+                <button
+                  type="button"
+                  class="prompt-card-item is-amber"
+                  style="--n: 2"
+                  (click)="usePrompt('What is LAN and WAN?')"
+                >
+                  <div class="prompt-card-icon">
+                    <svg class="wl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <g class="wl-links">
+                        <line x1="12" y1="12" x2="5" y2="5.5" />
+                        <line x1="12" y1="12" x2="19" y2="5.5" />
+                        <line x1="12" y1="12" x2="12" y2="20" />
+                      </g>
+                      <circle
+                        class="wl-hub"
+                        cx="12"
+                        cy="12"
+                        r="3"
+                        fill="currentColor"
+                        stroke="none"
+                      />
+                      <circle cx="5" cy="5.5" r="2" />
+                      <circle cx="19" cy="5.5" r="2" />
+                      <circle cx="12" cy="20" r="2" />
+                    </svg>
+                  </div>
+                  <div class="prompt-card-text">
+                    <span class="prompt-card-title">What is</span>
+                    <span class="prompt-card-sub">LAN and WAN?</span>
+                  </div>
+                  <svg class="prompt-card-go" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <!-- Electronic Configuration -->
+                <button
+                  type="button"
+                  class="prompt-card-item is-blue"
+                  style="--n: 3"
+                  (click)="usePrompt('Write electronic configuration of Sodium (Na)')"
+                >
+                  <div class="prompt-card-icon">
+                    <svg class="wl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
+                      <circle cx="12" cy="12" r="5" opacity=".35" />
+                      <circle cx="12" cy="12" r="10" opacity=".35" />
+                      <g class="wl-shell1">
+                        <circle cx="17" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="7" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                      </g>
+                      <g class="wl-shell2">
+                        <circle cx="22" cy="12" r="1.7" fill="currentColor" stroke="none" />
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="prompt-card-text">
+                    <span class="prompt-card-title">Write electronic</span>
+                    <span class="prompt-card-sub">configuration of Sodium (Na)</span>
+                  </div>
+                  <svg class="prompt-card-go" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- ============ END of replacement ============ -->
+        } @else {
+          <div class="messages-list">
+            @for (message of messages; track message.id; let i = $index) {
+              <app-chat-message
+                [message]="message"
+                [userName]="user?.full_name || 'You'"
+                [userInitial]="getUserInitial()"
+                [showActions]="true"
+                (editMessage)="editUserMessage(message.content)"
+                (retryMessage)="retryMessageAction(message)"
+                (copyMessage)="copyUserMessage(message.content)"
+              >
+              </app-chat-message>
+            }
+            @if (loading) {
+              <div class="typing-wrapper">
+                <div class="typing-avatar">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <path
+                      d="M10 2L4 6V9C4 13 6 16 10 17C14 16 16 13 16 9V6L10 2Z"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="10" cy="10" r="2.5" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="typing-bubble">
+                  <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            }
+            @if (sendError) {
+              <div class="rag-error-wrapper">
+                <div class="rag-error-card" [class]="'rag-error--' + sendError.type">
+                  <div class="rag-error-icon">
+                    @if (sendError.type === 'offline') {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M5.636 5.636a9 9 0 000 12.728M8.464 8.464a5 5 0 000 7.072M12 12h.01"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    } @else if (sendError.type === 'timeout') {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+                        <path
+                          d="M12 7v5l3 3"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    } @else {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    }
+                  </div>
+                  <div class="rag-error-body">
+                    <p class="rag-error-title">
+                      @if (sendError.type === 'offline') {
+                        Service Unavailable
+                      } @else if (sendError.type === 'timeout') {
+                        Request Timed Out
+                      } @else if (sendError.type === 'server') {
+                        Server Error
+                      } @else {
+                        Something Went Wrong
+                      }
+                    </p>
+                    <p class="rag-error-msg">{{ sendError.message }}</p>
+                  </div>
+                  <button class="rag-error-dismiss" (click)="dismissError()" title="Dismiss">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M18 6L6 18M6 6l12 12"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-wrapper">
+        <div class="error-banner" *ngIf="sendErrorMessage">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          {{ sendErrorMessage }}
+          <button (click)="sendErrorMessage = ''">✕</button>
+        </div>
+
+        <div class="input-box" [class.focused]="inputFocused">
+          <!-- Attachment button - calls direct file upload -->
+          <button
+            class="attachment-btn"
+            (click)="handleInputAction('upload')"
+            title="Upload photo or file"
+            type="button"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
+              />
+            </svg>
+          </button>
+
+          <!-- Voice Recording button -->
+          <button
+            class="mic-btn"
+            (click)="toggleVoiceRecording()"
+            [class.recording]="isRecording"
+            title="Record Voice"
+            type="button"
+            [disabled]="loading || !isChatInputEnabled() || isTranscribingVoice"
+          >
+            @if (isTranscribingVoice) {
+              <div
+                class="btn-spinner-pill"
+                style="
+                  border-color: currentColor;
+                  border-top-color: transparent;
+                  width: 14px;
+                  height: 14px;
+                  border-width: 2px;
+                "
+              ></div>
+            } @else {
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            }
+          </button>
+
+          <textarea
+            #messageInput
+            [(ngModel)]="currentMessage"
+            (keydown)="handleKeyDown($event)"
+            (input)="onTextareaInput($event)"
+            (focus)="inputFocused = true"
+            (blur)="inputFocused = false"
+            [placeholder]="getPlaceholderText()"
+            rows="1"
+            [disabled]="loading || !isChatInputEnabled() || isRecording || isTranscribingVoice"
+          >
+          </textarea>
+
+          <!-- Circular Send button -->
+          <button
+            class="send-btn-pill"
+            [class.active]="currentMessage.trim() && isChatInputEnabled()"
+            [disabled]="!currentMessage.trim() || loading || !isChatInputEnabled()"
+            (click)="sendMessage()"
+          >
+            @if (loading) {
+              <div class="btn-spinner-pill"></div>
+            } @else {
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            }
+          </button>
+        </div>
+
+        <!-- Footer shortcut & disclaimer info -->
+        <p class="input-hint-row">
+          Press Enter to send <span class="separator-dot">·</span> Shift + Enter for new line
+        </p>
+        <p class="disclaimer-text">
+          STEAMX can make mistakes. Consider checking important information.
+        </p>
+      </div>
+    </div>
+
+    <!-- Floating Help Question Circle -->
+    <button class="floating-help-btn" title="Help & Support">?</button>
+  </main>
+</div>

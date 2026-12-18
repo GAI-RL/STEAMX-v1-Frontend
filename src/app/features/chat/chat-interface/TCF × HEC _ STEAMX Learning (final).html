@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TCF × HEC | STEAMX Learning</title>
+<meta name="claude:search" content="Final TCF × HEC page for the Digital Skills and Artificial Intelligence Training Program on STEAMX. A single-line teal heading, a zigzag journey timeline with four animated level cards, and a chat box that unlocks when a level is picked. White page with sidebar and top bar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--surface:#fff;--ink:#14213d;--muted:#5d6a85;--line:#e6e9f2;--teal:#0f8f86;--purple:#7c4ddb;--orange:#e0701a;--blue:#2563eb;--sx-dark:#0f4c5c;--sx:#0a98ad;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+/* shell */
+.rail{position:fixed;top:0;bottom:0;left:0;width:52px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;background:var(--surface);border-right:1px solid var(--line);z-index:20}
+.rb{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.rb:hover{background:color-mix(in srgb,var(--teal) 10%,var(--surface));color:var(--teal);transform:scale(1.06)}
+.rb.on{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--teal);box-shadow:0 6px 16px -8px rgba(20,33,61,.35)}
+.bar{width:26px;height:6px;border-radius:6px;background:var(--line)}
+.avatar{margin-top:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-weight:700;font-size:14px}
+.main{margin-left:52px;height:100dvh;display:flex;flex-direction:column}
+.topbar{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.conv,.dash{display:flex;align-items:center;gap:8px;font:inherit;color:var(--ink);cursor:pointer}
+.conv{border:0;background:none;font-size:16px;font-weight:600}
+.dash{font-weight:600;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;transition:border-color .25s,transform .25s}
+.dash:hover{border-color:var(--teal);transform:translateY(-1px)}
+.help{position:fixed;right:20px;bottom:20px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-weight:600;cursor:pointer;z-index:20}
+.stage{flex:1;min-height:0;overflow:hidden;padding:18px clamp(16px,3.4vw,52px) 16px}
+.B{height:100%;display:flex;flex-direction:column;gap:10px}
+
+/* heading: one line, STEAMX teal */
+.head{text-align:center}
+.ttl{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.1;font-size:clamp(24px,3.5vw,52px);color:var(--sx-dark);animation:rise .7s both}
+.ttl span{color:var(--sx)}
+.tp{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0;font-size:clamp(12px,1.2vw,17px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);animation:rise .7s .15s both}
+.tp::before{content:"";width:40px;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--purple),var(--orange),var(--blue))}
+
+/* chat */
+.cb{text-align:center}
+.cb h2{margin:0;font-size:20px;font-weight:700}
+.cb .lead{margin:2px 0 10px;color:var(--muted);font-size:14px}
+.chat{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 7px 7px 16px;box-shadow:0 6px 24px -14px rgba(20,33,61,.3);transition:border-color .3s,box-shadow .3s}
+.chat.on{border-color:var(--c);box-shadow:0 8px 26px -12px color-mix(in srgb,var(--c) 55%,transparent)}
+.chat>svg{color:var(--muted);flex:none}
+.chat input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:14px;color:var(--ink)}
+.chat input::placeholder{color:var(--muted)}
+.send{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--line);color:var(--muted);display:grid;place-items:center;cursor:not-allowed;transition:background .3s,color .3s}
+.chat.on .send{background:var(--c);color:#fff;cursor:pointer}
+.hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+
+/* zigzag journey */
+.tl{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.tl::before{content:"";position:absolute;left:12.5%;right:12.5%;top:calc(50% - 2px);height:4px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--purple),var(--orange),var(--blue));transform-origin:left;animation:draw 1.6s .3s ease both}
+.st{display:grid;grid-template-rows:1fr 56px 1fr;row-gap:18px;justify-items:center;min-height:0}
+.nd{grid-row:2;position:relative;z-index:1;width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;animation:pop .5s calc(var(--i)*.35s + .4s) cubic-bezier(.3,1.6,.5,1) both}
+.nd::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);animation:rg 2.6s calc(var(--i)*.4s) ease-out infinite}
+.cd{--t:color-mix(in srgb,var(--c) 9%,var(--surface));position:relative;width:92%;max-width:330px;padding:16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));background:linear-gradient(160deg,var(--t),var(--surface) 80%);display:flex;flex-direction:column;gap:10px;font:inherit;color:inherit;text-align:left;cursor:pointer;animation:rise .6s calc(var(--i)*.35s + .8s) both,fl 5s calc(var(--i)*.6s + 2s) ease-in-out infinite;transition:box-shadow .3s,border-color .3s}
+.cd:hover{border-color:var(--c);box-shadow:0 18px 32px -20px color-mix(in srgb,var(--c) 75%,transparent)}
+.cd.sel{box-shadow:0 0 0 2px var(--c)}
+.cd::after{content:"";position:absolute;left:50%;width:2px;height:18px;background:color-mix(in srgb,var(--c) 55%,transparent)}
+.st:nth-child(odd) .cd{grid-row:1;align-self:end}.st:nth-child(odd) .cd::after{bottom:-18px}
+.st:nth-child(even) .cd{grid-row:3;align-self:start}.st:nth-child(even) .cd::after{top:-18px}
+.top,.ft{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h4{margin:0;font-size:15px;line-height:1.3;font-weight:700}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.ic{width:32px;height:32px;color:var(--c)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));padding:2px 9px;border-radius:999px}
+.pill.lv{background:none;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.arr{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.cd:hover .arr svg{animation:nudge .8s ease infinite}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fl{50%{transform:translateY(-7px)}}
+@keyframes nudge{50%{transform:translateX(4px)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes rg{from{transform:scale(1);opacity:.6}to{transform:scale(1.9);opacity:0}}
+.cur{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 2.2s ease-in-out infinite}.pulse.b{animation-delay:.5s}
+@keyframes pl{50%{transform:scale(1.35);opacity:.35}}
+.wave{opacity:0;animation:wv 1.6s ease-in-out infinite}.wave.b{animation-delay:.35s}
+@keyframes wv{40%{opacity:1}80%,100%{opacity:0}}
+.bag{transform-box:fill-box;transform-origin:center bottom;animation:bag 2.6s ease-in-out infinite}
+@keyframes bag{0%,60%,100%{transform:none}70%{transform:translateY(-3px)}90%{transform:translateY(-1.5px)}}
+
+@media (min-width:981px){.ttl{white-space:nowrap}}
+@media (max-width:980px){html,body{overflow:auto}.main{height:auto;min-height:100dvh}.stage{overflow:visible}.B{height:auto}
+.tl{grid-template-columns:1fr;gap:14px}.tl::before{display:none}
+.st{display:flex;flex-direction:column;align-items:center;gap:10px}.nd{order:-1}.cd{width:100%;max-width:none}.cd::after{display:none}}
+@media (max-width:560px){.rail{width:44px}.main{margin-left:44px}.topbar{padding:0 10px}.dash span{display:none}}
+@media (max-height:760px) and (min-width:981px){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.wave{opacity:1}}
+</style>
+</head>
+<body>
+<aside class="rail" aria-label="Sidebar">
+<button class="rb" aria-label="Toggle sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="16" rx="1.5"/><path d="M14 8h6M14 12h6M14 16h6"/></svg></button>
+<button class="rb" aria-label="New conversation"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<span class="bar"></span>
+<button class="rb on" aria-label="Learning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10 17h4"/></svg></button>
+<span class="avatar">A</span>
+</aside>
+<div class="main">
+<header class="topbar">
+<button class="conv">New Conversation <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<button class="dash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span>Dashboard</span></button>
+</header>
+<main class="stage">
+<div class="B">
+<div class="head"><h1 class="ttl">Digital Skills &amp; <span>Artificial Intelligence</span></h1><p class="tp">Training Program</p></div>
+<div class="tl" id="tl"></div>
+<div class="cb" id="cb">
+<h2>Start Your Learning Journey</h2>
+<p class="lead" id="lead">Please select a TCF level below to start chatting…</p>
+<div class="chat" id="chat">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12-9 9a6 6 0 0 1-9-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+<input id="msg" type="text" placeholder="Please select a TCF level below to start chatting…" disabled aria-label="Message">
+<button class="send" id="send" disabled aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg></button>
+</div>
+<p class="hint">Press Enter to send &nbsp; Shift + Enter for new line &nbsp; STEAMX can make mistakes. Consider checking important information.</p>
+</div>
+</div>
+</main>
+</div>
+<button class="help" aria-label="Help">?</button>
+<script>
+(function(){
+var I=[
+'<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="20" height="14" rx="2"/><path d="M3 25h26"/><path class="cur" d="M11 14h5"/></svg>',
+'<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><circle class="pulse" cx="16" cy="16" r="4" fill="currentColor"/><circle class="pulse b" cx="16" cy="16" r="7.5" stroke-width="1.2"/></svg>',
+'<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13v6h4l8 5V8l-8 5z"/><path class="wave" d="M21 12.5a5 5 0 0 1 0 7"/><path class="wave b" d="M24 9.5a9 9 0 0 1 0 13"/></svg>',
+'<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="bag"><rect x="5" y="10" width="22" height="15" rx="2.5"/><path d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10M5 17h22"/></g></svg>'];
+var D=[["Digital & Professional Foundations","Foundational","teal"],["AI Tools, Data Science & Machine Learning","AI & Data","purple"],["Digital Media & Marketing OR No-Code Web Development","Marketing & Web","orange"],["Advanced Specialization + Internship","Internship","blue"]];
+var AR='<span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+var tl=document.getElementById("tl"),chat=document.getElementById("chat"),msg=document.getElementById("msg"),send=document.getElementById("send"),lead=document.getElementById("lead");
+tl.innerHTML=D.map(function(d,i){var n=i+1;
+return '<div class="st" style="--c:var(--'+d[2]+');--i:'+i+'"><button class="cd" data-i="'+i+'"><span class="top"><span class="num">'+n+'</span>'+I[i]+'</span><h4>'+d[0]+'</h4><span class="ft"><span class="tags"><span class="pill">'+d[1]+'</span><span class="pill lv">Level '+n+'</span></span>'+AR+'</span></button><span class="nd">'+n+'</span></div>'}).join("");
+tl.addEventListener("click",function(e){var k=e.target.closest(".cd");if(!k)return;var i=+k.dataset.i,d=D[i];
+[].forEach.call(tl.querySelectorAll(".cd"),function(x){x.classList.toggle("sel",x===k)});
+chat.style.setProperty("--c","var(--"+d[2]+")");chat.classList.add("on");msg.disabled=false;send.disabled=false;
+msg.placeholder="Ask anything about Level "+(i+1)+"…";
+lead.textContent="Level "+(i+1)+" selected: "+d[0];
+msg.focus({preventScroll:true})});
+})();
+</script>
+</body>
+</html>

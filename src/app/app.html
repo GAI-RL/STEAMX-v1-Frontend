@@ -1,0 +1,16 @@
+@if (showHeaderFooter) {
+  <app-navbar></app-navbar>
+}
+
+<main>
+  <router-outlet></router-outlet>
+  @if (sessionExpired) {
+    <app-session-expired-modal
+      (loginNow)="handleAuthError()">
+    </app-session-expired-modal>
+  }
+</main>
+
+@if (showHeaderFooter) {
+  <app-footer></app-footer>
+}

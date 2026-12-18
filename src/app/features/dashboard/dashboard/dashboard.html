@@ -1,0 +1,660 @@
+<div class="portal-container" [class.sidebar-collapsed]="sidebarCollapsed">
+  <div class="sx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="portal-sidebar">
+    <div class="sidebar-header">
+      <a routerLink="/" class="sidebar-logo">
+        <img src="assets/images/logo.png" alt="STEAMX" class="logo-icon sidebar-logo-img" />
+        <span class="logo-text">STEAMX</span>
+      </a>
+      <button class="icon-btn collapse-btn" (click)="toggleSidebar()" title="Collapse Sidebar">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" class="nav-item active">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="nav-label">Dashboard</span>
+      </a>
+
+      <a routerLink="/chat" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5L4 3.5A2.5 2.5 0 0 1 6.5 1H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"
+          ></path>
+        </svg>
+        <span class="nav-label">My Courses</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+        </svg>
+        <span class="nav-label">Practice</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span class="nav-label">Analytics</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="8" r="7"></circle>
+          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+        </svg>
+        <span class="nav-label">Achievements</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="nav-label">Messages</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="nav-label">Calendar</span>
+      </a>
+
+      <a href="#" class="nav-item">
+        <svg
+          class="nav-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+          ></path>
+        </svg>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-upgrade-card">
+        <div class="crown-badge">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#d97706"
+            stroke-width="2"
+          >
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path>
+          </svg>
+        </div>
+        <h4>Upgrade to Pro</h4>
+        <p>Unlock unlimited sessions, advanced analytics and priority support.</p>
+        <button class="btn-upgrade-action">
+          Upgrade Now <span class="action-arrows">&gt;&gt;</span>
+        </button>
+      </div>
+
+      <div class="sidebar-profile-block">
+        <div class="profile-avatar">
+          {{ userInitial }}
+        </div>
+        <div class="profile-details">
+          <span class="profile-name">{{ user?.full_name || 'User' }}</span>
+          <span class="profile-tier">{{ stats.plan | titlecase }} Plan</span>
+        </div>
+        <button class="profile-chevron" (click)="logout()" title="Logout">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="portal-main">
+    <!-- Top Bar -->
+    <header class="portal-header">
+      <div class="greeting-box">
+        <h2>{{ getGreeting() }}, {{ getUserFirstName() }}!</h2>
+        <p>Here's what's happening with your learning today.</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="calendar-pill">
+          <svg
+            class="control-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>{{ clock() | date: 'EEEE, MMMM d, y' }}</span>
+          <time class="pill-time">{{ clock() | date: 'h:mm:ss a' }}</time>
+        </div>
+
+        <button class="notification-pill-btn">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notification-badge">3</span>
+        </button>
+
+        <div class="user-pill-avatar">
+          {{ userInitial }}
+        </div>
+      </div>
+    </header>
+
+    <!-- NEW MIDDLE PANE STARTS HERE -->
+    <div class="sx-dash">
+      <!-- New Session button -->
+      <div class="sx-cta-row">
+        <a routerLink="/chat" class="sx-cta">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New session</span>
+        </a>
+      </div>
+
+      <!-- ════════════════ STATS ════════════════ -->
+      <section class="sx-stats">
+        <div class="sx-glass">
+          <span class="sx-stat-top"
+            >Total sessions
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 5h18v11H3zM8 20h8M12 16v4" />
+            </svg>
+          </span>
+          <strong>{{ stats.totalSessions }}</strong>
+          <small>Sessions created</small>
+        </div>
+
+        <div class="sx-glass">
+          <span class="sx-stat-top"
+            >Questions asked
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"
+              />
+            </svg>
+          </span>
+          <strong>{{ stats.questionsAsked }}</strong>
+          <small>Across all sessions</small>
+        </div>
+
+        <div class="sx-glass sx-hot">
+          <span class="sx-stat-top"
+            >Learning streak
+            <svg
+              class="sx-flame"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
+            </svg>
+          </span>
+          <strong>{{ stats.learningStreak }}</strong>
+          <small>Days in a row</small>
+        </div>
+
+        <div class="sx-glass">
+          <span class="sx-stat-top"
+            >Current plan
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 8h16v11H4zM9 8V5h6v3" />
+            </svg>
+          </span>
+          <strong>{{ stats.plan }}</strong>
+          <a href="#" class="sx-va">Upgrade for more features <span>›</span></a>
+        </div>
+      </section>
+
+      <!-- ════════════════ RECENT ACTIVITY ════════════════ -->
+      <section class="sx-glass sx-act">
+        <div class="sx-act-chart">
+          <div class="sx-row">
+            <h3>Recent activity</h3>
+            <div
+              class="sx-seg"
+              [attr.data-i]="activityFilter === 'today' ? 0 : activityFilter === 'week' ? 1 : 2"
+            >
+              <i></i>
+              <button
+                type="button"
+                [class.on]="activityFilter === 'today'"
+                (click)="activityFilter = 'today'"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                [class.on]="activityFilter === 'week'"
+                (click)="activityFilter = 'week'"
+              >
+                This Week
+              </button>
+              <button
+                type="button"
+                [class.on]="activityFilter === 'month'"
+                (click)="activityFilter = 'month'"
+              >
+                This Month
+              </button>
+            </div>
+          </div>
+
+          <div class="sx-chart">
+            <i
+              *ngFor="let b of getActivityBars(); let i = index; trackBy: trackByIndex"
+              [class.h]="b.count > 0"
+              [style.height.%]="b.pct"
+              [style.animation-delay.ms]="i * 18"
+              [attr.title]="b.label"
+            ></i>
+          </div>
+          <div class="sx-ax">
+            <span>{{
+              activityFilter === 'today'
+                ? '12 am'
+                : activityFilter === 'week'
+                  ? '6 days ago'
+                  : '30 days ago'
+            }}</span>
+            <span>{{ activityFilter === 'today' ? '11 pm' : 'Today' }}</span>
+          </div>
+        </div>
+
+        <div class="sx-act-feed">
+          <ul class="sx-feed" *ngIf="!loading; else loadingSpinner">
+            <li *ngFor="let session of recentSessions">
+              <i></i>
+              <b>{{ session.title || 'New Conversation' }}</b>
+              <time>{{ formatDate(session.updated_at) }}</time>
+              <span class="sx-prev">{{ getSessionPreview(session) }}</span>
+              <em class="sx-badge">{{ getQuestionCount(session) }} Questions</em>
+            </li>
+            <li class="sx-none" *ngIf="!recentSessions.length">
+              No activity yet. Start a new session to see it here.
+            </li>
+          </ul>
+          <div class="sx-foot">
+            <a routerLink="/chat" class="sx-va">View all activity <span>›</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════ SUBJECT STATS (COLLAPSIBLE) ════════════════ -->
+      <section class="sx-glass sx-subj" *ngIf="subjectStats.length > 0">
+        <div class="sx-row sx-click" (click)="toggleSubjectStats()">
+          <h3>📊 Stats by subject</h3>
+          <button
+            type="button"
+            class="sx-expand"
+            [class.open]="showSubjectStats"
+            aria-label="Show or hide subject stats"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sx-subj-grid" *ngIf="showSubjectStats">
+          <div class="sx-subj-item" *ngFor="let stat of subjectStats">
+            <div class="sx-subj-icon" [style.backgroundColor]="stat.subject.color || '#00687a'">
+              {{ stat.subject.icon || '📚' }}
+            </div>
+            <div class="sx-subj-info">
+              <span class="sx-subj-name">{{ stat.subject.name }}</span>
+              <div class="sx-pills">
+                <span class="sx-pill sx-p-blue">{{ stat.sessions }} sessions</span>
+                <span class="sx-pill sx-p-purple">{{ stat.questions }} questions</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sx-subj-preview" *ngIf="!showSubjectStats">
+          <span>
+            📚 {{ subjectStats.length }} subjects with activity · 💬
+            {{ subjectStats.reduce((sum, s) => sum + s.questions, 0) }} total questions
+          </span>
+          <span class="sx-hint">Click to expand →</span>
+        </div>
+      </section>
+
+      <!-- ════════════════ BOTTOM: CALENDAR / SESSIONS / QUICK ACTIONS ════════════════ -->
+      <div class="sx-bottom">
+        <!-- Calendar -->
+        <section class="sx-glass sx-calendar">
+          <div class="sx-row"><h3>Calendar</h3></div>
+          <app-calendar
+            [startDate]="calendarStartDate"
+            [selectedDate]="selectedDate"
+            [sessionsByDate]="sessionsByDate"
+            (dateSelected)="onDateSelected($event)"
+          >
+          </app-calendar>
+
+          <div class="sx-info" *ngIf="selectedDate">
+            <b>{{ selectedDate | date: 'MMMM d, yyyy' }}</b>
+            <div class="sx-pills">
+              <span class="sx-pill sx-p-blue">{{ stats.totalSessionsForDate || 0 }} sessions</span>
+              <span class="sx-pill sx-p-purple">{{ stats.questionsAsked || 0 }} questions</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Your sessions -->
+        <section class="sx-glass">
+          <div class="sx-row">
+            <h3>Your sessions</h3>
+            <a routerLink="/chat" class="sx-va">View all <span>›</span></a>
+          </div>
+
+          <div
+            class="sx-empty"
+            [routerLink]="recentSessions.length > 0 ? ['/chat', recentSessions[0].id] : ['/chat']"
+          >
+            <svg viewBox="0 0 100 70" width="72" height="50" aria-hidden="true">
+              <rect x="8" y="46" width="60" height="12" rx="3" fill="#f2a53a" />
+              <rect x="12" y="34" width="52" height="12" rx="3" fill="#8b5cf6" />
+              <rect x="6" y="22" width="56" height="12" rx="3" fill="#17a2bb" />
+            </svg>
+            <b>Pick up where you left off</b>
+            <p>Continue your learning journey.</p>
+            <span class="sx-btn">
+              {{ recentSessions.length > 0 ? 'Resume session' : 'Start session' }}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+
+            <div class="sx-resume" *ngIf="recentSessions.length > 0">
+              <div class="sx-resume-row">
+                <span class="sx-resume-title">{{
+                  recentSessions[0]?.title || 'Start a new session'
+                }}</span>
+                <span class="sx-resume-count"
+                  >{{ getQuestionCount(recentSessions[0]) }} Questions</span
+                >
+              </div>
+              <div class="sx-bar">
+                <div [style.width.%]="getQuestionCount(recentSessions[0]) * 5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick actions -->
+        <section class="sx-glass">
+          <div class="sx-row"><h3>Quick actions</h3></div>
+          <div class="sx-qa">
+            <a routerLink="/chat">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
+                />
+              </svg>
+              <b>New session</b><small>Start a fresh conversation</small>
+            </a>
+            <a routerLink="/chat">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 8l5 4-5 4M12 17h7" />
+              </svg>
+              <b>Practice</b><small>Solve questions and quizzes</small>
+            </a>
+            <a href="#">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12" />
+              </svg>
+              <b>Resources</b><small>Access study materials</small>
+            </a>
+            <a href="#">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 5h16v11H9l-5 4z" />
+              </svg>
+              <b>Help center</b><small>Get support and answers</small>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Loading skeleton template -->
+<ng-template #loadingSpinner>
+  <div class="sx-loading">
+    <div class="sx-sk" style="width: 66%"></div>
+    <div class="sx-sk" style="width: 42%"></div>
+    <p>Loading your activity...</p>
+  </div>
+</ng-template>

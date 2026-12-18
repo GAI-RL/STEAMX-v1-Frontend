@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ChatService, ChatSession } from '../../../core/services/chat.service';
@@ -13,15 +13,15 @@ import { CalendarComponent } from '../../../shared/components/calendar/calendar.
   standalone: true,
   imports: [CommonModule, RouterModule, CalendarComponent],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  styleUrl: './dashboard.css',
 })
-export class DashboardComponent implements OnInit {
-  
+export class DashboardComponent implements OnInit, OnDestroy {
   user: User | null = null;
   currentDate = new Date();
+  clock = signal(new Date()); // live time: a signal, so the screen refreshes on every tick
   selectedDate: Date = new Date();
   Math = Math;
-  
+
   // Main stats
   stats = {
     totalSessions: 0,
@@ -29,18 +29,18 @@ export class DashboardComponent implements OnInit {
     learningStreak: 0,
     memberSince: '',
     plan: 'FREE',
-    totalSessionsForDate: 0
+    totalSessionsForDate: 0,
   };
-  
+
   // Subject-wise stats
   subjectStats: { subject: Subject; sessions: number; questions: number }[] = [];
   allSessions: ChatSession[] = [];
   allSubjects: Subject[] = [];
-  
+
   // Calendar data
   sessionsByDate: Map<string, { sessions: number; questions: number }> = new Map();
   calendarStartDate: Date = new Date();
-  
+
   // UI State
   recentSessions: ChatSession[] = [];
   loading = true;
@@ -48,8 +48,9 @@ export class DashboardComponent implements OnInit {
   sidebarCollapsed = false;
   userInitial = 'A';
   showSubjectStats = false;
-  
-  // Sparkline SVG Paths
+  private clockTimer: any;
+
+  // Sparkline SVG Paths (no longer shown in the new design; kept so nothing else breaks)
   sessionsSparkline = { linePath: '', fillPath: '' };
   questionsSparkline = { linePath: '', fillPath: '' };
   streakSparkline = { linePath: '', fillPath: '' };
@@ -59,10 +60,17 @@ export class DashboardComponent implements OnInit {
     private dashboardService: DashboardService,
     private subjectService: SubjectService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
+    // live clock: refresh the date/time (and the greeting) every second
+    this.clockTimer = setInterval(() => {
+      const now = new Date();
+      this.currentDate = now;
+      this.clock.set(now);
+    }, 1000);
+
     this.user = this.authService.currentUserValue;
     if (this.user && this.user.full_name) {
       this.userInitial = this.user.full_name.charAt(0).toUpperCase();
@@ -73,29 +81,33 @@ export class DashboardComponent implements OnInit {
     } else {
       this.userInitial = 'A';
     }
-    
+
     this.loadSubjects();
     this.loadDashboardData();
-    
+
     setTimeout(() => {
       this.initScrollAnimations();
     }, 100);
   }
 
+  ngOnDestroy(): void {
+    clearInterval(this.clockTimer);
+  }
+
   loadSubjects(): void {
     this.subjectService.getSubjects().subscribe({
       next: (subjects) => {
-        this.allSubjects = subjects.filter(s => s.is_active);
+        this.allSubjects = subjects.filter((s) => s.is_active);
         this.calculateSubjectStats();
       },
-      error: (err) => console.error('Error loading subjects:', err)
+      error: (err) => console.error('Error loading subjects:', err),
     });
   }
 
   calculateSubjectStats(): void {
     const subjectMap = new Map<string, { sessions: number; questions: number }>();
-    
-    this.allSessions.forEach(session => {
+
+    this.allSessions.forEach((session) => {
       const existing = subjectMap.get(session.subject_id);
       if (existing) {
         existing.sessions += 1;
@@ -103,16 +115,18 @@ export class DashboardComponent implements OnInit {
       } else {
         subjectMap.set(session.subject_id, {
           sessions: 1,
-          questions: session.total_qa_pairs
+          questions: session.total_qa_pairs,
         });
       }
     });
-    
-    this.subjectStats = this.allSubjects.map(subject => ({
-      subject: subject,
-      sessions: subjectMap.get(subject.id)?.sessions || 0,
-      questions: subjectMap.get(subject.id)?.questions || 0
-    })).filter(s => s.sessions > 0 || s.questions > 0);
+
+    this.subjectStats = this.allSubjects
+      .map((subject) => ({
+        subject: subject,
+        sessions: subjectMap.get(subject.id)?.sessions || 0,
+        questions: subjectMap.get(subject.id)?.questions || 0,
+      }))
+      .filter((s) => s.sessions > 0 || s.questions > 0);
   }
 
   toggleSubjectStats(): void {
@@ -126,11 +140,11 @@ export class DashboardComponent implements OnInit {
   loadDashboardData(): void {
     if (this.user) {
       const memberDate = new Date(this.user.created_at);
-      this.stats.memberSince = memberDate.toLocaleDateString('en-US', { 
-        month: 'short', 
-        year: 'numeric' 
+      this.stats.memberSince = memberDate.toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
       });
-      
+
       this.stats.plan = (this.user.subscription_tier || 'free').toUpperCase();
     }
 
@@ -141,7 +155,7 @@ export class DashboardComponent implements OnInit {
         this.recentSessions = sessions
           .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
           .slice(0, 6);
-        
+
         this.stats.learningStreak = this.calculateLearningStreak(sessions);
         this.calculateSubjectStats();
         this.loadSessionsByDateRange();
@@ -153,15 +167,15 @@ export class DashboardComponent implements OnInit {
         console.error('Error loading dashboard:', err);
         this.loadDefaultSparklines();
         this.loading = false;
-      }
+      },
     });
   }
 
   loadSessionsByDateRange(): void {
     // Build a map of sessions grouped by date
     this.sessionsByDate.clear();
-    
-    this.allSessions.forEach(session => {
+
+    this.allSessions.forEach((session) => {
       const dateKey = new Date(session.created_at).toISOString().split('T')[0];
       const existing = this.sessionsByDate.get(dateKey);
       if (existing) {
@@ -170,7 +184,7 @@ export class DashboardComponent implements OnInit {
       } else {
         this.sessionsByDate.set(dateKey, {
           sessions: 1,
-          questions: session.total_qa_pairs
+          questions: session.total_qa_pairs,
         });
       }
     });
@@ -180,10 +194,10 @@ export class DashboardComponent implements OnInit {
     this.dashboardService.getWeeklyActivity().subscribe({
       next: (response) => {
         if (response && response.activity) {
-          const dailySessions = response.activity.map(a => a.sessions);
-          const dailyQuestions = response.activity.map(a => a.questions);
-          const dailyStreak = response.activity.map(a => a.sessions + a.questions);
-          
+          const dailySessions = response.activity.map((a) => a.sessions);
+          const dailyQuestions = response.activity.map((a) => a.questions);
+          const dailyStreak = response.activity.map((a) => a.sessions + a.questions);
+
           this.sessionsSparkline = this.generateSparklinePaths(dailySessions);
           this.questionsSparkline = this.generateSparklinePaths(dailyQuestions);
           this.streakSparkline = this.generateSparklinePaths(dailyStreak);
@@ -194,14 +208,14 @@ export class DashboardComponent implements OnInit {
       error: (err) => {
         console.error('Error loading weekly activity:', err);
         this.loadDefaultSparklines();
-      }
+      },
     });
   }
 
   loadStatsForDate(date: Date): void {
     const dateStr = date.toISOString().split('T')[0];
     const cachedStats = this.sessionsByDate.get(dateStr);
-    
+
     if (cachedStats) {
       this.stats.questionsAsked = cachedStats.questions;
       this.stats.totalSessionsForDate = cachedStats.sessions;
@@ -217,7 +231,7 @@ export class DashboardComponent implements OnInit {
           console.error('Error loading stats for date:', err);
           this.stats.questionsAsked = 0;
           this.stats.totalSessionsForDate = 0;
-        }
+        },
       });
     }
   }
@@ -229,35 +243,35 @@ export class DashboardComponent implements OnInit {
 
   calculateLearningStreak(sessions: ChatSession[]): number {
     if (sessions.length === 0) return 0;
-    
+
     const sessionDates = new Set<string>();
     sessions.forEach((session: ChatSession) => {
       const date = new Date(session.created_at).toDateString();
       sessionDates.add(date);
     });
-    
-    const sortedDates = Array.from(sessionDates).sort((a, b) => 
-      new Date(b).getTime() - new Date(a).getTime()
+
+    const sortedDates = Array.from(sessionDates).sort(
+      (a, b) => new Date(b).getTime() - new Date(a).getTime(),
     );
-    
+
     let streak = 0;
     const today = new Date().toDateString();
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = yesterday.toDateString();
-    
+
     if (sortedDates.includes(today) || sortedDates.includes(yesterdayStr)) {
       streak = 1;
       let checkDate = new Date();
       if (!sortedDates.includes(today)) {
         checkDate = yesterday;
       }
-      
+
       for (let i = 1; i < 30; i++) {
         const prevDate = new Date(checkDate);
         prevDate.setDate(prevDate.getDate() - i);
         const prevDateStr = prevDate.toDateString();
-        
+
         if (sortedDates.includes(prevDateStr)) {
           streak++;
         } else {
@@ -265,7 +279,7 @@ export class DashboardComponent implements OnInit {
         }
       }
     }
-    
+
     return streak;
   }
 
@@ -277,13 +291,14 @@ export class DashboardComponent implements OnInit {
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // compare calendar days (not 24-hour blocks) so a session from earlier today says "Today"
+    const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diffDays = Math.round((dayStart(now) - dayStart(date)) / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return 'Today';
+    if (diffDays <= 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';
     if (diffDays < 7) return `${diffDays} days ago`;
-    
+
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
@@ -308,6 +323,42 @@ export class DashboardComponent implements OnInit {
     return 'Good evening';
   }
 
+  // ==================== NEW: activity bar chart ====================
+
+  trackByIndex = (i: number) => i;
+
+  /** Bars for the Recent Activity chart. Counts every loaded session by its created_at. */
+  getActivityBars(): { count: number; pct: number; label: string }[] {
+    const n = this.activityFilter === 'today' ? 24 : this.activityFilter === 'week' ? 7 : 30;
+    const counts: number[] = new Array(n).fill(0);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+    for (const s of this.allSessions || []) {
+      const d = new Date(s.created_at);
+      if (isNaN(d.getTime())) continue;
+
+      let i: number;
+      if (this.activityFilter === 'today') {
+        if (d.getTime() < startOfToday) continue;
+        i = d.getHours();
+      } else {
+        const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        i = n - 1 - Math.round((startOfToday - day) / 864e5);
+      }
+      if (i >= 0 && i < n) counts[i]++;
+    }
+
+    const max = Math.max(4, ...counts);
+    return counts.map((c) => ({
+      count: c,
+      pct: c ? 14 + (c / max) * 86 : 3,
+      label: `${c} session${c === 1 ? '' : 's'}`,
+    }));
+  }
+
+  // ================================================================
+
   logout(): void {
     if (confirm('Are you sure you want to logout?')) {
       this.authService.logout();
@@ -316,17 +367,20 @@ export class DashboardComponent implements OnInit {
   }
 
   initScrollAnimations(): void {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, {
-      threshold: 0.1
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+      },
+    );
 
-    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    document.querySelectorAll('.animate-on-scroll').forEach((el) => {
       observer.observe(el);
     });
   }
@@ -342,23 +396,25 @@ export class DashboardComponent implements OnInit {
     const height = 40;
     const padding = 5;
     const pointsCount = data.length;
-    
+
     if (pointsCount === 0) {
       return { linePath: '', fillPath: '' };
     }
-    
+
     const maxVal = Math.max(...data, 1);
     const xStep = width / (pointsCount - 1);
-    
+
     const points = data.map((val, i) => {
       const x = i * xStep;
-      const y = (height - padding) - ((val / maxVal) * (height - 2 * padding));
+      const y = height - padding - (val / maxVal) * (height - 2 * padding);
       return { x, y };
     });
-    
-    const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+
+    const linePath = points
+      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(' ');
     const fillPath = `${linePath} L 120 40 L 0 40 Z`;
-    
+
     return { linePath, fillPath };
   }
 }

@@ -1,11 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import { timeout, catchError, throwError, forkJoin } from 'rxjs';
-import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked, HostListener, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  AfterViewChecked,
+  HostListener,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { ChatService, ChatSession, ChatMessage, SendMessageResponse } from '../../../core/services/chat.service';
+import {
+  ChatService,
+  ChatSession,
+  ChatMessage,
+  SendMessageResponse,
+} from '../../../core/services/chat.service';
 import { SubjectService, Subject, Grade } from '../../../core/services/subject.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
@@ -29,10 +42,9 @@ interface DisplayMessage {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, ChatSidebarComponent, ChatMessageComponent],
   templateUrl: './chat-interface.html',
-  styleUrl: './chat-interface.css'
+  styleUrl: './chat-interface.css',
 })
 export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
-
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
   @ViewChild('messageInput') messageInput!: ElementRef;
 
@@ -82,32 +94,35 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       badgeClass: 'badge-level-1',
       title: 'Digital & Professional Foundations',
       description: 'Build essential digital skills, professional habits and workplace readiness.',
-      iconType: 'laptop'
+      iconType: 'laptop',
     },
     {
       level: 2,
       themeClass: 'theme-level-2',
       badgeClass: 'badge-level-2',
       title: 'AI Tools, Data Science & Machine Learning',
-      description: 'Work with modern AI tools, learn data skills and explore machine learning concepts.',
-      iconType: 'brain'
+      description:
+        'Work with modern AI tools, learn data skills and explore machine learning concepts.',
+      iconType: 'brain',
     },
     {
       level: 3,
       themeClass: 'theme-level-3',
       badgeClass: 'badge-level-3',
       title: 'Digital Media & Marketing OR No-Code Web Development',
-      description: 'Choose your track and gain hands-on skills in digital media & marketing or no-code web development.',
-      iconType: 'megaphone'
+      description:
+        'Choose your track and gain hands-on skills in digital media & marketing or no-code web development.',
+      iconType: 'megaphone',
     },
     {
       level: 4,
       themeClass: 'theme-level-4',
       badgeClass: 'badge-level-4',
       title: 'Advanced Specialization + Internship',
-      description: 'Advance your expertise, complete real-world projects and gain internship experience.',
-      iconType: 'briefcase'
-    }
+      description:
+        'Advance your expertise, complete real-world projects and gain internship experience.',
+      iconType: 'briefcase',
+    },
   ];
 
   constructor(
@@ -118,8 +133,8 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private sessionService: SessionService,
-    private http: HttpClient
-  ) { }
+    private http: HttpClient,
+  ) {}
 
   ngOnInit(): void {
     this.user = this.authService.currentUserValue;
@@ -133,8 +148,8 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     this.loadingSessions = true;
     this.chatService.getAllSessions().subscribe({
       next: (sessions) => {
-        this.sessions = sessions.sort((a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        this.sessions = sessions.sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
         this.loadingSessions = false;
 
@@ -157,17 +172,17 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           this.sessionError = 'network';
           this.cdr.detectChanges();
         }
-      }
+      },
     });
 
     this.checkIfTcfRoute();
-    this.router.events.subscribe(event => {
+    this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.checkIfTcfRoute();
       }
     });
 
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const sessionId = params['id'];
       if (sessionId && sessionId !== this.currentSessionId && !this.isFirstMessage) {
         this.loadSession(sessionId);
@@ -178,13 +193,16 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   loadGradesAndSubjects(): void {
     this.subjectService.getGrades().subscribe({
       next: (grades) => {
-        this.availableGrades = grades && grades.length > 0 ? grades : [
-          { id: '21b69762-0c8c-45ba-981c-2157f45259e1', level: 0, display_name: 'TCF' },
-          { id: '9', level: 9, display_name: 'Class 9' },
-          { id: '10', level: 10, display_name: 'Class 10' },
-          { id: '11', level: 11, display_name: 'Class 11' },
-          { id: '12', level: 12, display_name: 'Class 12' }
-        ];
+        this.availableGrades =
+          grades && grades.length > 0
+            ? grades
+            : [
+                { id: '21b69762-0c8c-45ba-981c-2157f45259e1', level: 0, display_name: 'TCF' },
+                { id: '9', level: 9, display_name: 'Class 9' },
+                { id: '10', level: 10, display_name: 'Class 10' },
+                { id: '11', level: 11, display_name: 'Class 11' },
+                { id: '12', level: 12, display_name: 'Class 12' },
+              ];
       },
       error: (err) => {
         console.error('Error loading grades:', err);
@@ -193,20 +211,21 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           { id: '9', level: 9, display_name: 'Class 9' },
           { id: '10', level: 10, display_name: 'Class 10' },
           { id: '11', level: 11, display_name: 'Class 11' },
-          { id: '12', level: 12, display_name: 'Class 12' }
+          { id: '12', level: 12, display_name: 'Class 12' },
         ];
-      }
+      },
     });
 
     this.subjectService.getSubjects().subscribe({
       next: (subjects) => {
-        const activeSubjects = subjects ? subjects.filter(s => s.is_active) : [];
-        this.availableSubjects = activeSubjects.length > 0 ? activeSubjects : this.getFallbackSubjects();
+        const activeSubjects = subjects ? subjects.filter((s) => s.is_active) : [];
+        this.availableSubjects =
+          activeSubjects.length > 0 ? activeSubjects : this.getFallbackSubjects();
       },
       error: (err) => {
         console.error('Error loading subjects:', err);
         this.availableSubjects = this.getFallbackSubjects();
-      }
+      },
     });
   }
 
@@ -218,14 +237,62 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       { id: 'biology', name: 'Biology', icon: '🧬', color: '#22C55E', is_active: true },
       { id: 'physics', name: 'Physics', icon: '⚛️', color: '#F59E0B', is_active: true },
       { id: 'chemistry', name: 'Chemistry', icon: '🧪', color: '#10B981', is_active: true },
-      { id: 'computer-science', name: 'Computer Science', icon: '💻', color: '#3B82F6', is_active: true },
-      { id: 'pakistan-studies', name: 'Pakistan Studies', icon: '🇵🇰', color: '#F97316', is_active: true },
-      { id: 'islamic-studies', name: 'Islamic Studies', icon: '🕌', color: '#A855F7', is_active: true },
-      { id: 'tarjuma-tul-quran', name: 'Tarjuma tul Quran', icon: '📖', color: '#D97706', is_active: true },
-      { id: 'bdd2f7ad-73c1-4f2e-8874-579fea0725c4', name: 'TCF Level 1', icon: '📖', color: '#00687a', is_active: true },
-      { id: '7172e0db-3652-4ee0-a901-d41605fcbd74', name: 'TCF Level 2', icon: '📖', color: '#00687a', is_active: true },
-      { id: '00eb1e61-49dd-4a91-ba46-1bcc257e0f91', name: 'TCF Level 3', icon: '📖', color: '#00687a', is_active: true },
-      { id: '4452026d-b1a6-4de2-a31f-af6038221532', name: 'TCF Level 4', icon: '📖', color: '#00687a', is_active: true }
+      {
+        id: 'computer-science',
+        name: 'Computer Science',
+        icon: '💻',
+        color: '#3B82F6',
+        is_active: true,
+      },
+      {
+        id: 'pakistan-studies',
+        name: 'Pakistan Studies',
+        icon: '🇵🇰',
+        color: '#F97316',
+        is_active: true,
+      },
+      {
+        id: 'islamic-studies',
+        name: 'Islamic Studies',
+        icon: '🕌',
+        color: '#A855F7',
+        is_active: true,
+      },
+      {
+        id: 'tarjuma-tul-quran',
+        name: 'Tarjuma tul Quran',
+        icon: '📖',
+        color: '#D97706',
+        is_active: true,
+      },
+      {
+        id: 'bdd2f7ad-73c1-4f2e-8874-579fea0725c4',
+        name: 'TCF Level 1',
+        icon: '📖',
+        color: '#00687a',
+        is_active: true,
+      },
+      {
+        id: '7172e0db-3652-4ee0-a901-d41605fcbd74',
+        name: 'TCF Level 2',
+        icon: '📖',
+        color: '#00687a',
+        is_active: true,
+      },
+      {
+        id: '00eb1e61-49dd-4a91-ba46-1bcc257e0f91',
+        name: 'TCF Level 3',
+        icon: '📖',
+        color: '#00687a',
+        is_active: true,
+      },
+      {
+        id: '4452026d-b1a6-4de2-a31f-af6038221532',
+        name: 'TCF Level 4',
+        icon: '📖',
+        color: '#00687a',
+        is_active: true,
+      },
     ];
   }
 
@@ -258,7 +325,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
         // Restore context if session has grade/subject
         if (response.session?.grade_id) {
-          const matchedGrade = this.availableGrades.find(g => g.id === response.session.grade_id);
+          const matchedGrade = this.availableGrades.find((g) => g.id === response.session.grade_id);
           if (matchedGrade) {
             this.selectedGrade = matchedGrade;
             if (matchedGrade.display_name === 'TCF' || matchedGrade.level === 0) {
@@ -267,7 +334,9 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           }
         }
         if (response.session?.subject_id) {
-          const matchedSubject = this.availableSubjects.find(s => s.id === response.session.subject_id);
+          const matchedSubject = this.availableSubjects.find(
+            (s) => s.id === response.session.subject_id,
+          );
           if (matchedSubject) {
             this.selectedSubject = matchedSubject;
             if (matchedSubject.name.startsWith('TCF Level')) {
@@ -289,7 +358,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
             role: 'user',
             content: qa.prompt,
             timestamp: qa.created_at,
-            figures: []
+            figures: [],
           });
           // Add assistant message
           this.messages.push({
@@ -299,7 +368,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
             content: qa.response,
             timestamp: qa.created_at,
             figures: qa.figures || [],
-            exportPrompt: qa.prompt
+            exportPrompt: qa.prompt,
           });
         });
 
@@ -314,7 +383,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         if (err.status === 401 || err.status === 403) {
           this.sessionService.triggerSessionExpired();
         }
-      }
+      },
     });
   }
 
@@ -381,9 +450,10 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       const gradeId = this.selectedGrade?.id;
 
       if (!subjectId || !gradeId) {
-        this.sendErrorMessage = this.selectedProgram === 'TCF'
-          ? 'Please select a TCF level before starting a chat.'
-          : 'Please select a grade and subject before starting a chat.';
+        this.sendErrorMessage =
+          this.selectedProgram === 'TCF'
+            ? 'Please select a TCF level before starting a chat.'
+            : 'Please select a grade and subject before starting a chat.';
         this.loading = false;
         return;
       }
@@ -405,7 +475,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           } else {
             this.sendErrorMessage = 'Failed to create chat session. Please try again.';
           }
-        }
+        },
       });
     } else {
       this.sendToSession(userPrompt, this.currentSessionId, fileIds);
@@ -422,7 +492,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       role: 'user',
       content: prompt,
       timestamp: new Date().toISOString(),
-      figures: []
+      figures: [],
     };
     this.messages.push(userMessage);
     this.shouldScroll = true;
@@ -438,7 +508,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           content: response.response,
           timestamp: response.created_at,
           figures: response.figures || [],
-          exportPrompt: prompt
+          exportPrompt: prompt,
         };
 
         this.messages.push(assistantMessage);
@@ -456,7 +526,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         if (this.currentSession && this.currentSession.title === 'New Conversation') {
           this.currentSession = {
             ...this.currentSession,
-            title: prompt.length > 50 ? prompt.substring(0, 50) + '...' : prompt
+            title: prompt.length > 50 ? prompt.substring(0, 50) + '...' : prompt,
           };
         }
       },
@@ -469,9 +539,11 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         if (err.status === 401 || err.status === 403) {
           this.sessionService.triggerSessionExpired();
         } else if (err.status === 404) {
-          this.sendErrorMessage = 'AI service is temporarily unavailable. Please try again in a few moments';
+          this.sendErrorMessage =
+            'AI service is temporarily unavailable. Please try again in a few moments';
         } else if (err.status === 429) {
-          this.sendErrorMessage = 'You have reached your usage limit. Please try again later or upgrade your plan.';
+          this.sendErrorMessage =
+            'You have reached your usage limit. Please try again later or upgrade your plan.';
         } else if (err.status === 0) {
           this.sendErrorMessage = 'No internet connection. Please check your network.';
         } else if (err.status === 521) {
@@ -481,7 +553,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         }
         this.shouldScroll = true;
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
@@ -516,20 +588,24 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     this.selectedLevel = `Level ${lvl.level}`;
 
     // Find real database TCF Grade
-    const tcfGrade = this.availableGrades.find(g => g.display_name === 'TCF' || g.level === 0) || {
+    const tcfGrade = this.availableGrades.find(
+      (g) => g.display_name === 'TCF' || g.level === 0,
+    ) || {
       id: '21b69762-0c8c-45ba-981c-2157f45259e1',
       level: 0,
-      display_name: 'TCF'
+      display_name: 'TCF',
     };
 
     // Find real database TCF Level Subject
     const targetSubjectName = `TCF Level ${lvl.level}`;
-    const tcfSubject = this.availableSubjects.find(s => s.name === targetSubjectName || s.name === `Level ${lvl.level}`) || {
+    const tcfSubject = this.availableSubjects.find(
+      (s) => s.name === targetSubjectName || s.name === `Level ${lvl.level}`,
+    ) || {
       id: this.getTcfLevelSubjectId(lvl.level),
       name: targetSubjectName,
       icon: '📖',
       color: '#00687a',
-      is_active: true
+      is_active: true,
     };
 
     this.selectedGrade = tcfGrade;
@@ -544,12 +620,21 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     }, 100);
   }
 
+  backToTcfLevels(): void {
+    this.selectedTcfLevel = null;
+    this.selectedLevel = null;
+    this.selectedGrade = null;
+    this.selectedSubject = null;
+    this.sendErrorMessage = '';
+    this.cdr.detectChanges();
+  }
+
   private getTcfLevelSubjectId(level: number): string {
     const map: Record<number, string> = {
       1: 'bdd2f7ad-73c1-4f2e-8874-579fea0725c4',
       2: '7172e0db-3652-4ee0-a901-d41605fcbd74',
       3: '00eb1e61-49dd-4a91-ba46-1bcc257e0f91',
-      4: '4452026d-b1a6-4de2-a31f-af6038221532'
+      4: '4452026d-b1a6-4de2-a31f-af6038221532',
     };
     return map[level] || 'bdd2f7ad-73c1-4f2e-8874-579fea0725c4';
   }
@@ -622,7 +707,16 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     const levelStr = this.selectedGrade.level?.toString() || this.selectedGrade.id;
 
     // Common subjects for all classes (9, 10, 11, 12)
-    const commonIds = ['english', 'urdu', 'mathematics', 'biology', 'physics', 'chemistry', 'computer-science', 'tarjuma-e-quran'];
+    const commonIds = [
+      'english',
+      'urdu',
+      'mathematics',
+      'biology',
+      'physics',
+      'chemistry',
+      'computer-science',
+      'tarjuma-e-quran',
+    ];
 
     let allowedIds: string[] = [];
     if (levelStr === '9' || levelStr === '11') {
@@ -634,19 +728,21 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     }
 
     // Return subjects from availableSubjects that match these IDs
-    return this.availableSubjects.filter(sub => {
+    return this.availableSubjects.filter((sub) => {
       const id = sub.id.toLowerCase();
       const name = sub.name.toLowerCase();
 
-      return allowedIds.some(allowed =>
-        id.includes(allowed) ||
-        name.includes(allowed.replace('-', ' ')) ||
-        allowed.includes(id) ||
-        (allowed === 'tarjuma-e-quran' && (id.includes('tarjuma') || id.includes('tq') || name.includes('quran'))) ||
-        (allowed === 'islamic-studies' && (id.includes('isl') || name.includes('islam'))) ||
-        (allowed === 'pakistan-studies' && (id.includes('pak') || name.includes('pakistan'))) ||
-        (allowed === 'mathematics' && (id.includes('math') || name.includes('math'))) ||
-        (allowed === 'computer-science' && (id.includes('comp') || name.includes('comp')))
+      return allowedIds.some(
+        (allowed) =>
+          id.includes(allowed) ||
+          name.includes(allowed.replace('-', ' ')) ||
+          allowed.includes(id) ||
+          (allowed === 'tarjuma-e-quran' &&
+            (id.includes('tarjuma') || id.includes('tq') || name.includes('quran'))) ||
+          (allowed === 'islamic-studies' && (id.includes('isl') || name.includes('islam'))) ||
+          (allowed === 'pakistan-studies' && (id.includes('pak') || name.includes('pakistan'))) ||
+          (allowed === 'mathematics' && (id.includes('math') || name.includes('math'))) ||
+          (allowed === 'computer-science' && (id.includes('comp') || name.includes('comp'))),
       );
     });
   }
@@ -672,15 +768,18 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   }
 
   @HostListener('document:keydown.escape')
-  onEscape(): void { this.inputMenuOpen = false; }
+  onEscape(): void {
+    this.inputMenuOpen = false;
+  }
 
-  toggleInputMenu(): void { this.inputMenuOpen = !this.inputMenuOpen; }
+  toggleInputMenu(): void {
+    this.inputMenuOpen = !this.inputMenuOpen;
+  }
 
   handleInputAction(action: string): void {
     this.inputMenuOpen = false;
 
     if (action === 'upload') {
-
       const input = document.createElement('input');
 
       input.type = 'file';
@@ -703,13 +802,10 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       input.multiple = true;
 
       input.onchange = (event: any) => {
-
         const files: FileList = event.target.files;
 
         if (files && files.length > 0) {
-
           Array.from(files).forEach((file: File) => {
-
             console.log('Selected File:', file.name, file.type);
 
             this.uploadedFileName = file.name;
@@ -717,7 +813,6 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
             this.uploadFileToApi(file);
           });
-
         }
       };
 
@@ -747,67 +842,70 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
       role: 'user',
       content: `📄 Processing file: ${file.name}...`,
       timestamp: new Date().toISOString(),
-      figures: []
+      figures: [],
     });
     this.shouldScroll = true;
     this.cdr.detectChanges();
 
-    const ocrRequest = this.http.post<{ text?: string; data?: { text?: string } }>(extractUrl, formData).pipe(
-      timeout(ocrTimeoutMs)
-    );
+    const ocrRequest = this.http
+      .post<{ text?: string; data?: { text?: string } }>(extractUrl, formData)
+      .pipe(timeout(ocrTimeoutMs));
 
     const uploadRequest = this.chatService.uploadFile(file);
 
     forkJoin({
       ocr: ocrRequest,
-      upload: uploadRequest
-    }).pipe(
-      catchError((error) => {
-        console.error('[OCR/Upload] Request failed', error);
-        return throwError(() => error);
-      })
-    ).subscribe({
-      next: (results) => {
-        this.ocrLoading = false;
+      upload: uploadRequest,
+    })
+      .pipe(
+        catchError((error) => {
+          console.error('[OCR/Upload] Request failed', error);
+          return throwError(() => error);
+        }),
+      )
+      .subscribe({
+        next: (results) => {
+          this.ocrLoading = false;
 
-        // Remove the temporary processing message
-        this.messages = this.messages.filter(m => m.id !== tempMessageId);
+          // Remove the temporary processing message
+          this.messages = this.messages.filter((m) => m.id !== tempMessageId);
 
-        const response = results.ocr;
-        const uploadRes = results.upload;
+          const response = results.ocr;
+          const uploadRes = results.upload;
 
-        const raw = response?.text ?? response?.data?.text;
-        const extractedText = raw == null ? '' : String(raw);
+          const raw = response?.text ?? response?.data?.text;
+          const extractedText = raw == null ? '' : String(raw);
 
-        console.log('[OCR] Response length', extractedText.length);
+          console.log('[OCR] Response length', extractedText.length);
 
-        if (extractedText.trim()) {
-          // Automatically send the extracted text as a prompt
-          this.currentMessage = `📄 File: ${file.name}\n[OCR_TEXT]\n${extractedText}\n[/OCR_TEXT]`;
-          this.sendMessage([uploadRes.file_id]);
-        } else {
-          this.sendErrorMessage = 'Could not extract text from the file.';
+          if (extractedText.trim()) {
+            // Automatically send the extracted text as a prompt
+            this.currentMessage = `📄 File: ${file.name}\n[OCR_TEXT]\n${extractedText}\n[/OCR_TEXT]`;
+            this.sendMessage([uploadRes.file_id]);
+          } else {
+            this.sendErrorMessage = 'Could not extract text from the file.';
+            this.cdr.detectChanges();
+          }
+        },
+        error: (error) => {
+          this.ocrLoading = false;
+          this.clearUploadedFile();
+
+          // Remove the temporary processing message
+          this.messages = this.messages.filter((m) => m.id !== tempMessageId);
+
+          const isTimeout = error?.name === 'TimeoutError';
+          const status = error?.status;
+          if (isTimeout || status === 0) {
+            this.sendErrorMessage =
+              'File processing is taking longer than expected. Please try again.';
+          } else {
+            this.sendErrorMessage = 'Unable to process this file. Please try again.';
+          }
+
           this.cdr.detectChanges();
-        }
-      },
-      error: (error) => {
-        this.ocrLoading = false;
-        this.clearUploadedFile();
-
-        // Remove the temporary processing message
-        this.messages = this.messages.filter(m => m.id !== tempMessageId);
-
-        const isTimeout = error?.name === 'TimeoutError';
-        const status = error?.status;
-        if (isTimeout || status === 0) {
-          this.sendErrorMessage = 'File processing is taking longer than expected. Please try again.';
-        } else {
-          this.sendErrorMessage = 'Unable to process this file. Please try again.';
-        }
-
-        this.cdr.detectChanges();
-      }
-    });
+        },
+      });
   }
 
   clearUploadedFile(): void {
@@ -824,14 +922,15 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
   }
 
   startRecording(): void {
-    navigator.mediaDevices.getUserMedia({ audio: true })
-      .then(stream => {
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
         this.isRecording = true;
         this.cdr.detectChanges();
         this.audioChunks = [];
         this.mediaRecorder = new MediaRecorder(stream);
 
-        this.mediaRecorder.addEventListener('dataavailable', event => {
+        this.mediaRecorder.addEventListener('dataavailable', (event) => {
           if (event.data.size > 0) {
             this.audioChunks.push(event.data);
           }
@@ -840,12 +939,12 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         this.mediaRecorder.addEventListener('stop', () => {
           const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
           this.transcribeAudio(audioBlob);
-          stream.getTracks().forEach(track => track.stop());
+          stream.getTracks().forEach((track) => track.stop());
         });
 
         this.mediaRecorder.start();
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Error accessing microphone:', error);
         this.sendErrorMessage = 'Could not access microphone. Please check permissions.';
         this.cdr.detectChanges();
@@ -866,34 +965,38 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
     formData.append('audio', blob, 'recording.webm');
 
     const apiUrl = environment.transcribeApiUrl || 'http://localhost:8501/api/transcribe';
-    this.http.post<{ text: string, language: string }>(apiUrl, formData).pipe(
-      timeout(60000),
-      catchError(error => {
-        console.error('Transcription error:', error);
-        return throwError(() => error);
-      })
-    ).subscribe({
-      next: (res) => {
-        this.isTranscribingVoice = false;
-        if (res.text) {
-          const separator = this.currentMessage.trim() ? ' ' : '';
-          this.currentMessage = this.currentMessage + separator + res.text;
+    this.http
+      .post<{ text: string; language: string }>(apiUrl, formData)
+      .pipe(
+        timeout(60000),
+        catchError((error) => {
+          console.error('Transcription error:', error);
+          return throwError(() => error);
+        }),
+      )
+      .subscribe({
+        next: (res) => {
+          this.isTranscribingVoice = false;
+          if (res.text) {
+            const separator = this.currentMessage.trim() ? ' ' : '';
+            this.currentMessage = this.currentMessage + separator + res.text;
+            this.cdr.detectChanges();
+          }
+        },
+        error: (err) => {
+          this.isTranscribingVoice = false;
+          this.sendErrorMessage =
+            'Transcription failed. Please make sure the STI backend is running on port 8501.';
           this.cdr.detectChanges();
-        }
-      },
-      error: (err) => {
-        this.isTranscribingVoice = false;
-        this.sendErrorMessage = 'Transcription failed. Please make sure the STI backend is running on port 8501.';
-        this.cdr.detectChanges();
-      }
-    });
+        },
+      });
   }
   loadSessions(silent = false): void {
     if (!silent) this.loadingSessions = true;
     this.chatService.getAllSessions().subscribe({
       next: (sessions) => {
-        this.sessions = sessions.sort((a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        this.sessions = sessions.sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
         if (!silent) this.loadingSessions = false;
       },
@@ -909,14 +1012,14 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           this.sessionError = 'network';
           this.cdr.detectChanges();
         }
-      }
+      },
     });
   }
 
   handleDeleteSession(sessionId: string): void {
     this.chatService.deleteSession(sessionId).subscribe({
       next: () => {
-        this.sessions = this.sessions.filter(s => s.id !== sessionId);
+        this.sessions = this.sessions.filter((s) => s.id !== sessionId);
         if (this.currentSessionId === sessionId) this.createNewSession();
       },
       error: (err) => {
@@ -924,16 +1027,21 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
         if (err.status === 401 || err.status === 403) {
           this.sessionService.triggerSessionExpired();
         }
-      }
+      },
     });
   }
 
   clearCurrentChat(): void {
-    if (!this.currentSessionId) { this.messages = []; return; }
+    if (!this.currentSessionId) {
+      this.messages = [];
+      return;
+    }
     this.handleDeleteSession(this.currentSessionId);
   }
 
-  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
+  toggleSidebar(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
 
   handleKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -999,7 +1107,7 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
           this.loading = false;
           this.sendErrorMessage = 'Failed to regenerate response. Please try again.';
           this.cdr.detectChanges();
-        }
+        },
       });
     } else {
       this.currentMessage = message.content;
@@ -1026,12 +1134,13 @@ export class ChatInterfaceComponent implements OnInit, AfterViewChecked {
 
   scrollToBottom(): void {
     try {
-      this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
-    } catch { }
+      this.messagesContainer.nativeElement.scrollTop =
+        this.messagesContainer.nativeElement.scrollHeight;
+    } catch {}
   }
 
   getUserMessageCount(): number {
-    return this.messages.filter(m => m.role === 'user').length;
+    return this.messages.filter((m) => m.role === 'user').length;
   }
 
   getUserFirstName(): string {

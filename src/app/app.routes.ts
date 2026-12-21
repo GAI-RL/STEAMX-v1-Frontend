@@ -7,65 +7,73 @@ import { ChatInterfaceComponent } from './features/chat/chat-interface/chat-inte
 import { ContactComponent } from './features/contact/contact/contact';
 import { authGuard } from './core/guards/auth-guard';
 import { guestGuard } from './core/guards/guest-guard';
-
+import { AuthLayoutComponent, coverGuard } from './features/auth/auth-layout/auth-layout';
 export const routes: Routes = [
   // ════════════════════════════════════════════════════════════
   // PUBLIC ROUTES (No authentication required)
   // ════════════════════════════════════════════════════════════
-  { 
-    path: '', 
-    component: SteamxHomeComponent 
+  {
+    path: '',
+    component: SteamxHomeComponent,
   },
-  { 
-    path: 'contact', 
-    component: ContactComponent 
+  {
+    path: 'contact',
+    component: ContactComponent,
   },
-  
+
   // ════════════════════════════════════════════════════════════
   // GUEST ROUTES (Only accessible when NOT logged in)
   // Logged-in users will be redirected to dashboard
   // ════════════════════════════════════════════════════════════
-  { 
-    path: 'login', 
-    component: LoginComponent,
-    canActivate: [guestGuard]
+  {
+    path: '',
+    component: AuthLayoutComponent,
+    children: [
+      {
+        path: 'login',
+        component: LoginComponent,
+        canActivate: [guestGuard],
+        canDeactivate: [coverGuard],
+      },
+      {
+        path: 'register',
+        component: RegisterComponent,
+        canActivate: [guestGuard],
+        canDeactivate: [coverGuard],
+      },
+    ],
   },
-  { 
-    path: 'register', 
-    component: RegisterComponent,
-    canActivate: [guestGuard]
-  },
-  
+
   // ════════════════════════════════════════════════════════════
   // PROTECTED ROUTES (Require authentication)
   // Non-logged-in users will be redirected to login
   // ════════════════════════════════════════════════════════════
-  { 
-    path: 'dashboard', 
+  {
+    path: 'dashboard',
     component: DashboardComponent,
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: 'chat', 
+  {
+    path: 'chat',
     component: ChatInterfaceComponent,
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: 'chat/:id', 
+  {
+    path: 'chat/:id',
     component: ChatInterfaceComponent,
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  { 
-    path: 'tcf', 
+  {
+    path: 'tcf',
     component: ChatInterfaceComponent,
-    canActivate: [authGuard]
+    canActivate: [authGuard],
   },
-  
+
   // ════════════════════════════════════════════════════════════
   // FALLBACK ROUTE
   // ════════════════════════════════════════════════════════════
-  { 
-    path: '**', 
-    redirectTo: '' 
-  }
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];

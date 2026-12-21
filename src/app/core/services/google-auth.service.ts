@@ -7,15 +7,15 @@ import { catchError, timeout } from 'rxjs/operators';
 declare const google: any;
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GoogleAuthService {
   isLoading: boolean = false;
-  sendError: string = "";
+  sendError: string = '';
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
   ) {}
 
   initializeGoogleSignIn(element: HTMLElement, onSuccess: (credential: string) => void) {
@@ -26,21 +26,18 @@ export class GoogleAuthService {
           onSuccess(response.credential);
         },
         auto_select: false,
-        cancel_on_tap_outside: true
+        cancel_on_tap_outside: true,
       });
 
       // Force fresh token every time — disables cached credential reuse
       google.accounts.id.disableAutoSelect();
 
-      google.accounts.id.renderButton(
-        element,
-        {
-          theme: 'outline',
-          size: 'large',
-          width: element.offsetWidth,
-          text: 'continue_with'
-        }
-      );
+      google.accounts.id.renderButton(element, {
+        theme: 'outline',
+        size: 'large',
+        width: 400,
+        text: 'continue_with',
+      });
     }
   }
 
@@ -48,24 +45,34 @@ export class GoogleAuthService {
     return this.authService.googleLogin(credential).pipe(
       catchError((err) => {
         if (err.status === 521) {
-          return throwError(() => ({ message: 'Web Server is currently down. Please try again later.' }));
+          return throwError(() => ({
+            message: 'Web Server is currently down. Please try again later.',
+          }));
         } else if (err.status === 0) {
           const isOnline = navigator.onLine;
           if (isOnline) {
-            return throwError(() => ({ message: 'Web Server is currently down. Please try again later.' }));
+            return throwError(() => ({
+              message: 'Web Server is currently down. Please try again later.',
+            }));
           } else {
-            return throwError(() => ({ message: 'No internet connection. Please check your network.' }));
+            return throwError(() => ({
+              message: 'No internet connection. Please check your network.',
+            }));
           }
         }
-        return throwError(() => ({ message: err.error?.detail || 'Google login failed. Please try again.' }));
+        return throwError(() => ({
+          message: err.error?.detail || 'Google login failed. Please try again.',
+        }));
       }),
       timeout(10000),
       catchError((err) => {
         if (err.name === 'TimeoutError') {
-          return throwError(() => ({ message: 'Server is currently down. Please try again later.' }));
+          return throwError(() => ({
+            message: 'Server is currently down. Please try again later.',
+          }));
         }
         return throwError(() => err);
-      })
+      }),
     );
   }
 }

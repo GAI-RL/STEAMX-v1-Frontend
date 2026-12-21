@@ -1,388 +1,255 @@
-<div class="auth-page">
-  <div class="auth-background">
-    <div class="mesh-gradient"></div>
-    <div class="noise-overlay"></div>
-    <div class="floating-orb orb-1"></div>
-    <div class="floating-orb orb-2"></div>
-    <div class="grid-lines"></div>
-  </div>
-
-  <div class="auth-container">
-
-    <!-- ══════════ LEFT PANEL - WITH IMAGE ══════════ -->
-    <div class="auth-branding animate-on-scroll">
-
-      <div class="brand-logo-wrapper">
-        <a routerLink="/" class="brand-logo">
-          <img src="assets/images/logo.png" alt="STEAMX" class="brand-logo-img" />
-        </a>
-      </div>
-
-      <div class="branding-headline">
-        <span class="ai-badge">✦ AI-Powered Learning</span>
-        <h1>Start your <span class="gradient-text">learning journey</span></h1>
-        <h2 class="brand-subtitle">with STEAMX</h2>
-        <p>Join 50,000+ students who are learning smarter with AI-powered education.</p>
-      </div>
-
-      <div class="branding-features">
-        <div class="feature-item">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          </div>
-          <div class="feature-text">
-            <strong>Personalized Learning</strong>
-            <span>AI adapts to your pace and style</span>
-          </div>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div class="feature-text">
-            <strong>Smart Progress Tracking</strong>
-            <span>Track, analyze and improve</span>
-          </div>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24"><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/></svg>
-          </div>
-          <div class="feature-text">
-            <strong>Exam Ready</strong>
-            <span>Practice smarter, score higher</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADDED: Illustration Image -->
-      <div class="branding-illustration">
-        <img src="assets/images/regsiter-img.png" alt="Learning illustration" class="illustration-img" />
-      </div>
-
-      <div class="branding-proof">
-        <div class="proof-row">
-          <div class="avatars">
-            <div class="avatar av1">S</div>
-            <div class="avatar av2">M</div>
-            <div class="avatar av3">R</div>
-          </div>
-          <div class="stars-line">
-            <span class="stars">★★★★★</span>
-            <span class="proof-caption">Trusted by students at 200+ universities</span>
-          </div>
-        </div>
-      </div>
-
+<section class="pane p-signup">
+  @if (success) {
+    <div class="success-box">
+      <h3>Account Created!</h3>
+      <p>Welcome to STEAMX. Redirecting you to login…</p>
     </div>
+  }
+  <!-- Steps are hidden, not removed, so the Google button and your choices stay -->
+  <div [hidden]="success">
+    <ol class="steps">
+      <li class="st" [class.on]="currentStep === 1" [class.done]="currentStep > 1">
+        <i>{{ currentStep > 1 ? '✓' : 1 }}</i
+        >Account
+      </li>
+      <li class="ln" [class.fill]="currentStep > 1"></li>
+      <li class="st" [class.on]="currentStep === 2" [class.done]="currentStep > 2">
+        <i>{{ currentStep > 2 ? '✓' : 2 }}</i
+        >Academic
+      </li>
+      <li class="ln" [class.fill]="currentStep > 2"></li>
+      <li class="st" [class.on]="currentStep === 3" [class.done]="currentStep > 3">
+        <i>{{ currentStep > 3 ? '✓' : 3 }}</i
+        >Preferences
+      </li>
+    </ol>
 
-    <!-- ══════════ RIGHT PANEL — Form (UNCHANGED) ══════════ -->
-    <div class="auth-form-section animate-on-scroll">
-      <div class="auth-card">
-        <div class="card-glow"></div>
-
-        <!-- ── SUCCESS STATE ── -->
-        @if (success) {
-          <div class="success-box">
-            <div class="success-icon-wrap">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white"
-                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </div>
-            <h3>Account Created!</h3>
-            <p>Welcome to STEAMX. Redirecting you to login…</p>
+    <div [hidden]="currentStep !== 1">
+      <h1>Create account</h1>
+      <p class="lead">Let's start with your basic details</p>
+      <div class="google-btn-wrap" [class.google-btn-wrap--busy]="isGoogleLoginLoading">
+        <div #googleButton></div>
+        @if (isGoogleLoginLoading) {
+          <div class="google-btn-overlay">
+            <span class="g-spinner"></span><span>Signing in with Google…</span>
           </div>
-
-        } @else {
-
-          <!-- ── STEP INDICATOR ── -->
-          <div class="step-indicator">
-            <div class="step-track">
-
-              <div class="step-bubble"
-                [class.step-active]="currentStep === 1"
-                [class.step-done]="currentStep > 1">
-                @if (currentStep > 1) {
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-                } @else {
-                  1
-                }
-              </div>
-
-              <div class="step-line" [class.step-line-done]="currentStep > 1"></div>
-
-              <div class="step-bubble"
-                [class.step-active]="currentStep === 2"
-                [class.step-done]="currentStep > 2"
-                [class.step-inactive]="currentStep < 2">
-                @if (currentStep > 2) {
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-                } @else {
-                  2
-                }
-              </div>
-
-              <div class="step-line" [class.step-line-done]="currentStep > 2"></div>
-
-              <div class="step-bubble"
-                [class.step-active]="currentStep === 3"
-                [class.step-inactive]="currentStep < 3">
-                3
-              </div>
-
-            </div>
-            <div class="step-labels">
-              <span [class.label-active]="currentStep === 1">Account</span>
-              <span [class.label-active]="currentStep === 2">Academic</span>
-              <span [class.label-active]="currentStep === 3">Preferences</span>
-            </div>
-          </div>
-
-          <!-- ════ STEP 1 ════ -->
-          @if (currentStep === 1) {
-            <div class="auth-header">
-              <h2>Create account</h2>
-              <p class="auth-subtext">Let's start with your basic details</p>
-            </div>
-
-            <div class="google-signin-section">
-              <div class="google-btn-wrap" [class.google-btn-wrap--busy]="isGoogleLoginLoading">
-                <div #googleButton class="google-button-container"></div>
-                @if (isGoogleLoginLoading) {
-                  <div class="google-btn-overlay">
-                    <span class="g-spinner"></span>
-                    <span>Signing in with Google…</span>
-                  </div>
-                }
-              </div>
-              @if (sendError) {
-                <div class="error-alert error-alert--google" style="padding:5px !important;">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="12" y1="8" x2="12" y2="12"/>
-                    <line x1="12" y1="16" x2="12.01" y2="16"/>
-                  </svg>
-                  <span>{{ sendError }}</span>
-                </div>
-              }
-            </div>
-
-            <div class="divider"><span>or</span></div>
-
-            <form class="auth-form" (ngSubmit)="goStep(2)">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="fullName">Full Name</label>
-                  <input type="text" id="fullName"
-                    [(ngModel)]="formData.full_name" name="fullName"
-                    placeholder="John Doe" autocomplete="name"
-                    (input)="clearError()" />
-                </div>
-                <div class="form-group">
-                  <label for="email">Email</label>
-                  <input type="email" id="email"
-                    [(ngModel)]="formData.email" name="email"
-                    placeholder="you@example.com" autocomplete="email"
-                    (input)="clearError()" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="password">Password</label>
-                <div class="input-pw-wrap">
-                  <input [type]="showPassword ? 'text' : 'password'" id="password"
-                    [(ngModel)]="formData.password" name="password"
-                    placeholder="Min. 8 characters" autocomplete="new-password"
-                    (input)="clearError()" />
-                  <button type="button" class="pw-toggle" (click)="togglePassword('pw')">
-                    @if (showPassword) {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    } @else {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    }
-                  </button>
-                </div>
-                <div class="password-strength">
-                  <div class="strength-bar"
-                    [class.weak]="formData.password.length > 0 && formData.password.length < 8"
-                    [class.strong]="formData.password.length >= 8">
-                  </div>
-                </div>
-                <small class="field-hint">Use 8+ characters with letters and numbers</small>
-              </div>
-
-              <div class="form-group">
-                <label for="confirmPassword">Confirm Password</label>
-                <div class="input-pw-wrap">
-                  <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword"
-                    [(ngModel)]="formData.confirm_password" name="confirmPassword"
-                    placeholder="Re-enter your password" autocomplete="new-password"
-                    (input)="clearError()" />
-                  <button type="button" class="pw-toggle" (click)="togglePassword('cpw')">
-                    @if (showConfirmPassword) {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    } @else {
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    }
-                  </button>
-                </div>
-              </div>
-
-              @if (error) {
-                <div class="error-alert">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-                  {{ error }}
-                </div>
-              }
-
-              <button type="submit" class="btn-primary">
-                Continue
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </form>
-          }
-
-          <!-- ════ STEP 2 ════ -->
-          @if (currentStep === 2) {
-            <div class="auth-header">
-              <h2>Academic details</h2>
-              <p class="auth-subtext">Tell us about your studies</p>
-            </div>
-
-            <form class="auth-form" (ngSubmit)="goStep(3)">
-              <div class="form-group">
-                <label for="province">Province / Region</label>
-                <app-custom-dropdown
-                  [options]="provinces"
-                  placeholder="Select Province"
-                  (selectionChanged)="academicData.province = $event"
-                ></app-custom-dropdown>
-              </div>
-
-              <div class="form-group">
-                <label>Medium</label>
-                <app-custom-dropdown
-                  [options]="['English Medium', 'Urdu Medium']"
-                  placeholder="Select Medium"
-                  (selectionChanged)="academicData.medium = $event"
-                ></app-custom-dropdown>
-              </div>
-
-
-              <div class="form-group">
-                <label>School / Institution <span class="label-optional">(optional)</span></label>
-                <input type="text" class="form-input"
-                  [(ngModel)]="academicData.school" name="school"
-                  placeholder="e.g. Lahore Grammar School" />
-              </div>
-
-              <div class="form-group">
-                <label>Phone Number <span class="label-optional">(optional)</span></label>
-                <div class="phone-input-wrap">
-                  <span class="phone-prefix">+92</span>
-                  <input type="tel"
-                    [(ngModel)]="academicData.phone" name="phone"
-                    placeholder="3XX XXXXXXX" />
-                </div>
-              </div>
-
-              <div class="step-btn-row">
-                <button type="button" class="btn-secondary" (click)="goStep(1)">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M19 12H5M12 5l-7 7 7 7"/>
-                  </svg>
-                  Previous
-                </button>
-                <button type="submit" class="btn-primary">
-                  Continue
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M5 12h14M12 5l7 7-7 7"/>
-                  </svg>
-                </button>
-              </div>
-            </form>
-          }
-
-          <!-- ════ STEP 3 ════ -->
-          @if (currentStep === 3) {
-            <div class="auth-header">
-              <h2>Almost done!</h2>
-              <p class="auth-subtext">Set your preferences and create your account</p>
-            </div>
-
-            <form class="auth-form" (ngSubmit)="onSubmit()">
-              <div class="form-group">
-                <label for="bio">About you <span class="label-optional">(optional)</span></label>
-                <textarea id="bio" [(ngModel)]="prefData.bio" name="bio"
-                  placeholder="Tell us a bit about yourself or your study goals…"
-                  rows="3"></textarea>
-              </div>
-
-              <div class="pref-checks">
-                <label class="pref-check-label">
-                  <input type="checkbox" [(ngModel)]="prefData.emailNotif" name="emailNotif" />
-                  <span class="pref-check-text">
-                    <span class="pref-check-title">Email notifications</span>
-                    <span class="pref-check-sub">Get updates about your progress and new features</span>
-                  </span>
-                </label>
-                <label class="pref-check-label">
-                  <input type="checkbox" [(ngModel)]="prefData.studyReminders" name="studyReminders" />
-                  <span class="pref-check-text">
-                    <span class="pref-check-title">Study reminders</span>
-                    <span class="pref-check-sub">Daily reminders to keep your learning on track</span>
-                  </span>
-                </label>
-              </div>
-
-              @if (error) {
-                <div class="error-alert">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-                  {{ error }}
-                </div>
-              }
-
-              <div class="terms-checkbox">
-                <input type="checkbox" id="terms"
-                  [(ngModel)]="termsAccepted" name="terms"
-                  (change)="clearError()" />
-                <label for="terms">
-                  I agree to the <a routerLink="/terms" class="link-primary">Terms of Service</a>
-                  and <a routerLink="/privacy" class="link-primary">Privacy Policy</a>
-                </label>
-              </div>
-
-              <div class="step-btn-row">
-                <button type="button" class="btn-secondary" (click)="goStep(2)">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M19 12H5M12 5l-7 7 7 7"/>
-                  </svg>
-                  Previous
-                </button>
-                <button type="submit" class="btn-primary" [disabled]="loading">
-                  @if (loading) {
-                    <span class="btn-spinner"></span>
-                    Creating account...
-                  } @else {
-                    Create free account
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                  }
-                </button>
-              </div>
-            </form>
-          }
         }
-
-        <div class="auth-footer">
-          <p>Already have an account? <a routerLink="/login" class="link-primary">Sign in</a></p>
-        </div>
       </div>
+      @if (sendError) {
+        <div class="error-alert">{{ sendError }}</div>
+      }
+      <div class="or">OR</div>
+      <form (ngSubmit)="goStep(2)" novalidate>
+        <div class="two">
+          <div>
+            <label class="l" for="fullName">Full Name</label>
+            <div class="field">
+              <input
+                id="fullName"
+                type="text"
+                name="fullName"
+                [(ngModel)]="formData.full_name"
+                (input)="clearError()"
+                placeholder="John Doe"
+                autocomplete="name"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="l" for="email">Email</label>
+            <div class="field">
+              <input
+                id="email"
+                type="email"
+                name="email"
+                [(ngModel)]="formData.email"
+                (input)="clearError()"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+          </div>
+        </div>
+        <label class="l" for="password">Password</label>
+        <div class="field pw">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="formData.password"
+            (input)="clearError()"
+            placeholder="Min. 8 characters"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="eye"
+            [class.on]="showPassword"
+            (click)="togglePassword('pw')"
+            aria-label="Show or hide password"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+              <circle cx="12" cy="12" r="2.8" />
+              <path class="sl" d="M4 20L20 4" />
+            </svg>
+          </button>
+        </div>
+        <div class="bar">
+          <i
+            [style.width.%]="
+              formData.password.length >= 8 ? 100 : formData.password.length ? 40 : 0
+            "
+            [style.background]="formData.password.length >= 8 ? '#12a07a' : '#e0645a'"
+          ></i>
+        </div>
+        <p class="hint">Use 8+ characters with letters and numbers</p>
+        <label class="l" for="confirm">Confirm Password</label>
+        <div class="field pw">
+          <input
+            id="confirm"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            name="confirm"
+            [(ngModel)]="formData.confirm_password"
+            (input)="clearError()"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="eye"
+            [class.on]="showConfirmPassword"
+            (click)="togglePassword('cpw')"
+            aria-label="Show or hide password"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+              <circle cx="12" cy="12" r="2.8" />
+              <path class="sl" d="M4 20L20 4" />
+            </svg>
+          </button>
+        </div>
+        @if (error && currentStep === 1) {
+          <div class="error-alert">{{ error }}</div>
+        }
+        <button type="submit" class="go">
+          Continue
+          <svg
+            class="ar"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2.5"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <div [hidden]="currentStep !== 2">
+      <h1>Academic details</h1>
+      <p class="lead">Tell us about your studies</p>
+      <form (ngSubmit)="goStep(3)">
+        <label class="l">Province / Region</label>
+        <div class="gap">
+          <app-custom-dropdown
+            [options]="provinces"
+            placeholder="Select Province"
+            (selectionChanged)="academicData.province = $event"
+          ></app-custom-dropdown>
+        </div>
+        <label class="l">Medium</label>
+        <div class="gap">
+          <app-custom-dropdown
+            [options]="['English Medium', 'Urdu Medium']"
+            placeholder="Select Medium"
+            (selectionChanged)="academicData.medium = $event"
+          ></app-custom-dropdown>
+        </div>
+        <label class="l" for="school">School / Institution (optional)</label>
+        <div class="field">
+          <input
+            id="school"
+            type="text"
+            name="school"
+            [(ngModel)]="academicData.school"
+            (input)="clearError()"
+            placeholder="e.g. Lahore Grammar School"
+          />
+        </div>
+        <label class="l" for="phone">Phone Number +92 (optional)</label>
+        <div class="field">
+          <input
+            id="phone"
+            type="tel"
+            name="phone"
+            [(ngModel)]="academicData.phone"
+            (input)="clearError()"
+            placeholder="3XX XXXXXXX"
+          />
+        </div>
+        <div class="pair">
+          <button type="button" class="back" (click)="goStep(1)">← Previous</button>
+          <button type="submit" class="go">
+            Continue
+            <svg
+              class="ar"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.5"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div [hidden]="currentStep !== 3">
+      <h1>Almost done!</h1>
+      <p class="lead">Set your preferences and create your account</p>
+      <form (ngSubmit)="onSubmit()">
+        <label class="l" for="bio">About you (optional)</label>
+        <div class="field">
+          <textarea
+            id="bio"
+            name="bio"
+            [(ngModel)]="prefData.bio"
+            placeholder="Your study goals…"
+          ></textarea>
+        </div>
+        <label class="rem"
+          ><input type="checkbox" name="emailNotif" [(ngModel)]="prefData.emailNotif" /> Email
+          notifications</label
+        >
+        <label class="rem"
+          ><input type="checkbox" name="studyReminders" [(ngModel)]="prefData.studyReminders" />
+          Study reminders</label
+        >
+        <label class="rem">
+          <input type="checkbox" name="terms" [(ngModel)]="termsAccepted" (change)="clearError()" />
+          <span
+            >I agree to the <a routerLink="/terms">Terms of Service</a> and
+            <a routerLink="/privacy">Privacy Policy</a></span
+          >
+        </label>
+        @if (error && currentStep === 3) {
+          <div class="error-alert">{{ error }}</div>
+        }
+        <div class="pair">
+          <button type="button" class="back" (click)="goStep(2)">← Previous</button>
+          <button type="submit" class="go" [disabled]="loading">
+            {{ loading ? 'Creating...' : 'Create account' }}
+          </button>
+        </div>
+      </form>
     </div>
   </div>
-</div>
+  <p class="switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+</section>

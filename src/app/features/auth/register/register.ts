@@ -1,4 +1,12 @@
-import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, NgZone } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+  ChangeDetectorRef,
+  NgZone,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -11,10 +19,9 @@ import { CustomDropdownComponent } from '../../../shared/components/custom-dropd
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, CustomDropdownComponent],
   templateUrl: './register.html',
-  styleUrl: './register.css'
+  styleUrl: './register.css',
 })
 export class RegisterComponent implements OnInit, AfterViewInit {
-
   @ViewChild('googleButton') googleButton!: ElementRef;
 
   // ── Existing form data ──────────────────────────
@@ -22,7 +29,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     full_name: '',
     email: '',
     password: '',
-    confirm_password: ''
+    confirm_password: '',
   };
 
   loading = false;
@@ -39,14 +46,14 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     subjectGroup: '',
     medium: '',
     school: '',
-    phone: ''
+    phone: '',
   };
 
   // ── Step 3 preference data ───────────────────────────────────
   prefData = {
     bio: '',
     emailNotif: true,
-    studyReminders: true
+    studyReminders: true,
   };
 
   // ── Multi-step state ─────────────────────────────────────────
@@ -61,7 +68,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     'Balochistan',
     'Gilgit-Baltistan',
     'Azad Jammu & Kashmir (AJK)',
-    'Islamabad Capital Territory (ICT)'
+    'Islamabad Capital Territory (ICT)',
   ];
 
   constructor(
@@ -69,12 +76,12 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     private googleAuthService: GoogleAuthService,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
   ) {}
 
   ngOnInit(): void {
     setTimeout(() => {
-      document.querySelectorAll('.animate-on-scroll').forEach(el => {
+      document.querySelectorAll('.animate-on-scroll').forEach((el) => {
         el.classList.add('visible');
       });
     }, 100);
@@ -82,9 +89,8 @@ export class RegisterComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     if (this.googleButton) {
-      this.googleAuthService.initializeGoogleSignIn(
-        this.googleButton.nativeElement,
-        (credential) => this.onGoogleCredential(credential)
+      this.googleAuthService.initializeGoogleSignIn(this.googleButton.nativeElement, (credential) =>
+        this.onGoogleCredential(credential),
       );
     }
   }
@@ -105,7 +111,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
       this.error = 'Please enter your email';
       return false;
     }
-    
+
     // Only validate password for non-Google users
     if (!this.isGoogleUser) {
       if (this.formData.password.length < 8) {
@@ -117,11 +123,9 @@ export class RegisterComponent implements OnInit, AfterViewInit {
         return false;
       }
     }
-    
+
     return true;
   }
-
-
 
   togglePassword(field: 'pw' | 'cpw'): void {
     if (field === 'pw') this.showPassword = !this.showPassword;
@@ -138,21 +142,21 @@ export class RegisterComponent implements OnInit, AfterViewInit {
       next: (response: any) => {
         this.ngZone.run(() => {
           this.isGoogleLoginLoading = false;
-          
+
           // Auto-fill Step 1 form with Google user data
           if (response?.user) {
             this.formData.full_name = response.user.full_name || response.user.name || '';
             this.formData.email = response.user.email || '';
-            
+
             // Generate dummy password for Google users
             const dummyPassword = 'GoogleAuth_' + Math.random().toString(36).substring(2, 15);
             this.formData.password = dummyPassword;
             this.formData.confirm_password = dummyPassword;
-            
+
             // Mark as Google user to skip password validation
             this.isGoogleUser = true;
           }
-          
+
           // Move to Step 2 instead of navigating to chat
           this.currentStep = 2;
           this.error = '';
@@ -165,7 +169,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
           this.sendError = err.message || 'Google login failed. Please try again.';
           this.cdr.detectChanges();
         });
-      }
+      },
     });
   }
 
@@ -197,7 +201,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     const registerData = {
       full_name: this.formData.full_name,
       email: this.formData.email,
-      password: this.formData.password
+      password: this.formData.password,
     };
 
     this.authService.register(registerData).subscribe({
@@ -241,7 +245,8 @@ export class RegisterComponent implements OnInit, AfterViewInit {
 
           if (!errorMessage) {
             if (err.status === 400 || err.status === 409) {
-              errorMessage = 'This email is already registered. Please use a different email or try logging in.';
+              errorMessage =
+                'This email is already registered. Please use a different email or try logging in.';
             } else if (err.status === 422) {
               errorMessage = 'Invalid input. Please check your information and try again.';
             } else if (err.status === 0) {
@@ -255,7 +260,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
           this.cdr.detectChanges();
           setTimeout(() => this.scrollToError(), 50);
         });
-      }
+      },
     });
   }
 }

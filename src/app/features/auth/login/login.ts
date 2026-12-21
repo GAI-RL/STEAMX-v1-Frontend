@@ -11,33 +11,32 @@ import { ChangeDetectorRef } from '@angular/core';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './login.html',
-  styleUrl: './login.css'
+  styleUrl: './login.css',
 })
 export class LoginComponent implements OnInit, AfterViewInit {
-  
   @ViewChild('googleButton') googleButton!: ElementRef;
 
   credentials = {
     email: '',
-    password: ''
+    password: '',
   };
 
   loading = false;
   error = '';
   isGoogleLoginLoading: boolean = false;
-  sendError: string = "";
+  sendError: string = '';
 
   constructor(
     private authService: AuthService,
     private googleAuthService: GoogleAuthService,
     private router: Router,
     private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     setTimeout(() => {
-      document.querySelectorAll('.animate-on-scroll').forEach(el => {
+      document.querySelectorAll('.animate-on-scroll').forEach((el) => {
         el.classList.add('visible');
       });
     }, 100);
@@ -45,9 +44,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     if (this.googleButton) {
-      this.googleAuthService.initializeGoogleSignIn(
-        this.googleButton.nativeElement,
-        (credential) => this.onGoogleCredential(credential)
+      this.googleAuthService.initializeGoogleSignIn(this.googleButton.nativeElement, (credential) =>
+        this.onGoogleCredential(credential),
       );
     }
   }
@@ -73,7 +71,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
           this.sendError = err.error?.detail || 'Google login failed. Please try again.';
           this.cdr.detectChanges();
         });
-      }
+      },
     });
   }
 
@@ -95,7 +93,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
         this.loading = false;
         this.error = err.error?.detail || 'Login failed. Please check your credentials.';
         console.error('Login error:', err);
-      }
+      },
     });
   }
 }
